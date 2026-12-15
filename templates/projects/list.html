@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block content %}
+<div class="page-header">
+  <div><h1 class="page-title">Projects</h1><p class="page-subtitle">{{ total_count }} total projects</p></div>
+  <div class="page-actions"><a href="{% url 'projects:create' %}" class="btn btn-primary"><i class="bi bi-plus-circle me-1"></i>New Project</a></div>
+</div>
+<div class="card crm-card">
+  <div class="card-header">
+    <form method="get" class="row g-2 align-items-center">
+      <div class="col-md-4"><input type="text" name="search" class="form-control" placeholder="Search projects..." value="{{ search }}"></div>
+      <div class="col-md-2"><select name="status" class="form-select"><option value="">All Status</option>{% for v,l in status_choices %}<option value="{{ v }}" {% if status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+      <div class="col-md-3"><select name="service" class="form-select"><option value="">All Services</option>{% for v,l in service_choices %}<option value="{{ v }}" {% if service == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+      <div class="col-auto"><button type="submit" class="btn btn-primary">Filter</button><a href="{% url 'projects:list' %}" class="btn btn-outline-secondary ms-1">Clear</a></div>
+    </form>
+  </div>
+  <div class="card-body p-0">
+    {% if projects %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead><tr><th>Project</th><th>Client</th><th>Service</th><th>Cost</th><th>Received</th><th>Status</th><th>Deadline</th><th>Actions</th></tr></thead>
+        <tbody>
+          {% for project in projects %}
+          <tr {% if project.is_overdue %}class="table-warning"{% endif %}>
+            <td><a href="{% url 'projects:detail' project.pk %}" class="fw-semibold text-decoration-none">{{ project.project_name|truncatechars:30 }}</a>
+            {% if project.is_overdue %}<br><span class="badge bg-danger">Overdue</span>{% endif %}</td>
+            <td><a href="{% url 'clients:detail' project.client.pk %}" class="text-decoration-none text-muted">{{ project.client.name }}</a></td>
+            <td><span class="badge bg-light text-dark border">{{ project.get_service_type_display }}</span></td>
+            <td>&#8377;{{ project.project_cost|floatformat:0|intcomma }}</td>
+            <td>
+              <span class="text-success">&#8377;{{ project.total_received|floatformat:0|intcomma }}</span>
+              <div class="progress mt-1" style="height:4px;width:80px"><div class="progress-bar bg-success" style="width:{{ project.payment_percentage }}%"></div></div>
+            </td>
+            <td><span class="badge status-{{ project.status }}">{{ project.get_status_display }}</span></td>
+            <td>{% if project.deadline %}<small {% if project.is_overdue %}class="text-danger fw-bold"{% endif %}>{{ project.deadline }}</small>{% else %}<small class="text-muted">-</small>{% endif %}</td>
+            <td>
+              <div class="btn-group btn-group-sm">
+                <a href="{% url 'projects:detail' project.pk %}" class="btn btn-outline-primary" title="View"><i class="bi bi-eye"></i></a>
+                <a href="{% url 'projects:edit' project.pk %}" class="btn btn-outline-secondary" title="Edit"><i class="bi bi-pencil"></i></a>
+                <a href="{% url 'payments:create' %}?project={{ project.pk }}" class="btn btn-outline-success" title="Add Payment"><i class="bi bi-cash"></i></a>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include 'partials/pagination.html' with page_obj=projects %}
+    {% else %}
+    <div class="empty-state"><i class="bi bi-kanban fs-1 text-muted"></i><h5 class="mt-3">No projects found</h5><a href="{% url 'projects:create' %}" class="btn btn-primary">Add Project</a></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

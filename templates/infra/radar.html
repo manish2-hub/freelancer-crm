@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-header">
+  <div><h1 class="page-title">Expiry &amp; AMC Radar</h1><p class="page-subtitle">Domains, VPS, SSL and AMC contracts on one timeline. <span class="badge-soft b-red">&lt; 15 days</span> <span class="badge-soft b-amber">&lt; 30 days</span> <span class="badge-soft b-green">safe</span></p></div>
+  <div class="page-actions"><a href="{% url 'infra:renewal_create' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Add renewal</a></div>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="crm-card p-3"><div class="stat-value text-danger" data-count="{{ summary.expired }}">0</div><div class="text-secondary small">Expired</div></div></div>
+  <div class="col-6 col-lg-3"><div class="crm-card p-3"><div class="stat-value text-danger" data-count="{{ summary.red }}">0</div><div class="text-secondary small">Under 15 days</div></div></div>
+  <div class="col-6 col-lg-3"><div class="crm-card p-3"><div class="stat-value text-warning" data-count="{{ summary.amber }}">0</div><div class="text-secondary small">Under 30 days</div></div></div>
+  <div class="col-6 col-lg-3"><div class="crm-card p-3"><div class="stat-value text-success" data-count="{{ summary.green }}">0</div><div class="text-secondary small">Safe</div></div></div>
+</div>
+{% for i in items %}
+<div class="radar-row crm-card l-{{ i.level }}">
+  <div><div class="countdown">{% if i.days < 0 %}{{ i.days|cut:"-" }}d{% else %}{{ i.days }}d{% endif %}</div><div class="small text-secondary">{% if i.days < 0 %}overdue{% else %}left{% endif %}</div></div>
+  <div style="min-width:0"><div class="fw-semibold text-truncate">{{ i.title }}</div>
+    <div class="small text-secondary">{{ i.kind_label }}{% if i.client %} · {{ i.client }}{% endif %} · {{ i.date|date:"d M Y" }}{% if i.cost %} · ₹{{ i.cost|floatformat:0 }}{% endif %}</div></div>
+  <div class="actions d-flex gap-2 align-items-center">
+    <span class="badge-soft b-{{ i.level }}">{% if i.level == 'expired' %}Expired{% elif i.level == 'red' %}Urgent{% elif i.level == 'amber' %}Soon{% else %}Safe{% endif %}</span>
+    {% if i.source == 'renewal' %}
+      <form method="post" action="{% url 'infra:renewal_renewed' i.id %}">{% csrf_token %}<button class="btn btn-sm btn-outline-success" title="Push expiry forward by one cycle"><i class="bi bi-check2-circle me-1"></i>Renewed</button></form>
+      <a class="btn btn-sm btn-outline-secondary" href="{% url 'infra:renewal_edit' i.id %}"><i class="bi bi-pencil"></i></a>
+    {% else %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'maintenance:detail' i.id %}">Open AMC</a>{% endif %}
+  </div>
+</div>
+{% empty %}
+<div class="crm-card p-5 text-center text-secondary">Nothing tracked yet. Add a domain, VPS or SSL renewal — AMC contracts appear automatically.</div>
+{% endfor %}
+{% endblock %}

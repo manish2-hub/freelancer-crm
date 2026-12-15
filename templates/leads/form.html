@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-header">
+  <div><h1 class="page-title">{{ page_title }}</h1></div>
+  <div class="page-actions"><a href="{% url 'leads:list' %}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Back</a></div>
+</div>
+<div class="row"><div class="col-xl-8">
+  <div class="card crm-card"><div class="card-header"><h5 class="card-title mb-0">Lead Information</h5></div>
+  <div class="card-body">
+    <form method="post" novalidate>{% csrf_token %}
+      <div class="row g-3">
+        <div class="col-md-6"><label class="form-label fw-semibold">Name *</label>{{ form.name }}{% if form.name.errors %}<div class="invalid-feedback d-block">{{ form.name.errors.0 }}</div>{% endif %}</div>
+        <div class="col-md-6"><label class="form-label fw-semibold">Company</label>{{ form.company }}</div>
+        <div class="col-md-6"><label class="form-label fw-semibold">Phone *</label>{{ form.phone }}</div>
+        <div class="col-md-6"><label class="form-label fw-semibold">WhatsApp</label>{{ form.whatsapp }}</div>
+        <div class="col-md-6"><label class="form-label fw-semibold">Email</label>{{ form.email }}</div>
+        <div class="col-md-6"><label class="form-label fw-semibold">Budget</label>{{ form.budget }}</div>
+        <div class="col-md-6"><label class="form-label fw-semibold">Service Interested *</label>{{ form.service_interested }}</div>
+        <div class="col-md-6"><label class="form-label fw-semibold">Source</label>{{ form.source }}</div>
+        <div class="col-md-6"><label class="form-label fw-semibold">Status</label>{{ form.status }}</div>
+        <div class="col-md-6"><label class="form-label fw-semibold">Priority</label>{{ form.priority }}</div>
+        <div class="col-md-6"><label class="form-label fw-semibold">Next Follow Up</label>{{ form.next_follow_up }}</div>
+        <div class="col-12"><label class="form-label fw-semibold">Remarks</label>{{ form.remarks }}</div>
+      </div>
+      <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-primary px-4"><i class="bi bi-check2 me-1"></i>Save Lead</button>
+        <a href="{% url 'leads:list' %}" class="btn btn-outline-secondary">Cancel</a>
+      </div>
+    </form>
+  </div></div>
+</div></div>
+{% endblock %}

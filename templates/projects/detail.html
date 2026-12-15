@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{{ project.project_name }}</h1>
+    <p class="text-muted">Client: <a href="{% url 'clients:detail' project.client.pk %}">{{ project.client.name }}</a></p>
+    <span class="badge status-{{ project.status }} me-1">{{ project.get_status_display }}</span>
+    <span class="badge bg-light text-dark border">{{ project.get_service_type_display }}</span>
+    {% if project.is_overdue %}<span class="badge bg-danger ms-1">Overdue</span>{% endif %}
+  </div>
+  <div class="page-actions">
+    <a href="{% url 'payments:create' %}?project={{ project.pk }}" class="btn btn-success me-2"><i class="bi bi-cash me-1"></i>Add Payment</a>
+    <a href="{% url 'projects:edit' project.pk %}" class="btn btn-primary me-2"><i class="bi bi-pencil me-1"></i>Edit</a>
+    <a href="{% url 'projects:delete' project.pk %}" class="btn btn-outline-danger"><i class="bi bi-trash"></i></a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-xl-4">
+    <div class="card crm-card mb-4"><div class="card-header"><h5 class="card-title mb-0">Project Info</h5></div>
+    <div class="card-body">
+      <div class="info-list">
+        <div class="info-item"><i class="bi bi-calendar3 text-primary"></i><div><small class="text-muted">Start Date</small><div>{{ project.start_date }}</div></div></div>
+        {% if project.deadline %}<div class="info-item"><i class="bi bi-calendar-x {% if project.is_overdue %}text-danger{% else %}text-warning{% endif %}"></i><div><small class="text-muted">Deadline</small><div {% if project.is_overdue %}class="text-danger fw-bold"{% endif %}>{{ project.deadline }}</div></div></div>{% endif %}
+        <div class="info-item"><i class="bi bi-flag text-warning"></i><div><small class="text-muted">Priority</small><div>{{ project.get_priority_display }}</div></div></div>
+        {% if project.project_url %}<div class="info-item"><i class="bi bi-globe text-primary"></i><div><small class="text-muted">Project URL</small><div><a href="{{ project.project_url }}" target="_blank">View Live</a></div></div></div>{% endif %}
+        {% if project.technologies %}<div class="info-item"><i class="bi bi-code-slash text-primary"></i><div><small class="text-muted">Technologies</small><div>{{ project.technologies }}</div></div></div>{% endif %}
+      </div>
+      <div class="mt-3"><label class="form-label fw-semibold d-flex justify-content-between">Progress <span>{{ project.progress_percentage }}%</span></label>
+        <div class="progress" style="height:10px"><div class="progress-bar bg-success" style="width:{{ project.progress_percentage }}%"></div></div>
+      </div>
+    </div></div>
+
+    <div class="card crm-card"><div class="card-header"><h5 class="card-title mb-0">Payment Summary</h5></div>
+    <div class="card-body">
+      <div class="mb-3">
+        <div class="d-flex justify-content-between mb-1"><span class="text-muted">Project Cost</span><strong>&#8377;{{ project.project_cost|floatformat:0|intcomma }}</strong></div>
+        <div class="d-flex justify-content-between mb-1"><span class="text-muted">Received</span><span class="text-success fw-bold">&#8377;{{ project.total_received|floatformat:0|intcomma }}</span></div>
+        <div class="d-flex justify-content-between mb-2"><span class="text-muted">Remaining</span><span class="{% if project.remaining_amount > 0 %}text-danger{% else %}text-success{% endif %} fw-bold">&#8377;{{ project.remaining_amount|floatformat:0|intcomma }}</span></div>
+        <div class="progress" style="height:10px"><div class="progress-bar bg-success" style="width:{{ project.payment_percentage }}%"></div></div>
+        <small class="text-muted">{{ project.payment_percentage }}% collected</small>
+      </div>
+      <a href="{% url 'payments:create' %}?project={{ project.pk }}" class="btn btn-success w-100"><i class="bi bi-plus-circle me-1"></i>Record Payment</a>
+    </div></div>
+  </div>
+
+  <div class="col-xl-8">
+    {% if project.description %}<div class="card crm-card mb-4"><div class="card-body"><p class="mb-0">{{ project.description }}</p></div></div>{% endif %}
+
+    <ul class="nav nav-tabs mb-3">
+      <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#pay-tab">Payments ({{ payments.count }})</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#task-tab">Tasks ({{ tasks.count }})</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#doc-tab">Documents ({{ documents.count }})</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#note-tab">Notes ({{ notes.count }})</button></li>
+    </ul>
+    <div class="tab-content">
+      <div class="tab-pane fade show active" id="pay-tab">
+        <div class="card crm-card"><div class="card-body p-0">
+          {% if payments %}
+          <div class="table-responsive"><table class="table table-hover mb-0">
+            <thead><tr><th>Amount</th><th>Type</th><th>Mode</th><th>Date</th><th>Notes</th></tr></thead>
+            <tbody>
+              {% for p in payments %}
+              <tr>
+                <td><span class="text-success fw-bold">&#8377;{{ p.amount|floatformat:0|intcomma }}</span></td>
+                <td>{{ p.get_payment_type_display }}</td>
+                <td>{{ p.get_payment_mode_display }}</td>
+                <td>{{ p.payment_date }}</td>
+                <td><small class="text-muted">{{ p.notes|truncatechars:40|default:"-" }}</small></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table></div>
+          {% else %}<div class="empty-state p-4"><i class="bi bi-cash-stack fs-2 text-muted"></i><p class="text-muted mt-2">No payments recorded</p></div>{% endif %}
+        </div></div>
+      </div>
+      <div class="tab-pane fade" id="task-tab">
+        <div class="card crm-card"><div class="card-header d-flex justify-content-between"><span>Tasks</span><a href="{% url 'tasks:create' %}?project={{ project.pk }}" class="btn btn-sm btn-primary"><i class="bi bi-plus"></i> Add</a></div>
+        <div class="card-body p-0">
+          {% if tasks %}<div class="table-responsive"><table class="table table-hover mb-0"><thead><tr><th>Task</th><th>Priority</th><th>Status</th><th>Due</th></tr></thead><tbody>
+          {% for t in tasks %}<tr><td>{{ t.title }}</td><td><span class="badge priority-{{ t.priority }}">{{ t.get_priority_display }}</span></td><td><span class="badge status-{{ t.status }}">{{ t.get_status_display }}</span></td><td>{% if t.due_date %}<small {% if t.is_overdue %}class="text-danger"{% endif %}>{{ t.due_date|date:"d M" }}</small>{% else %}-{% endif %}</td></tr>{% endfor %}
+          </tbody></table></div>
+          {% else %}<div class="empty-state p-4"><i class="bi bi-check2-square fs-2 text-muted"></i><p class="text-muted mt-2">No tasks</p></div>{% endif %}
+        </div></div>
+      </div>
+      <div class="tab-pane fade" id="doc-tab">
+        <div class="card crm-card"><div class="card-header d-flex justify-content-between"><span>Documents</span><a href="{% url 'documents:upload' %}?project={{ project.pk }}" class="btn btn-sm btn-primary"><i class="bi bi-upload"></i> Upload</a></div>
+        <div class="card-body p-0">
+          {% if documents %}<div class="table-responsive"><table class="table table-hover mb-0"><thead><tr><th>Title</th><th>Type</th><th>Date</th><th></th></tr></thead><tbody>
+          {% for d in documents %}<tr><td>{{ d.title }}</td><td>{{ d.get_document_type_display }}</td><td>{{ d.created_at|date:"d M Y" }}</td><td><a href="{{ d.file.url }}" class="btn btn-sm btn-outline-primary" download><i class="bi bi-download"></i></a></td></tr>{% endfor %}
+          </tbody></table></div>
+          {% else %}<div class="empty-state p-4"><i class="bi bi-folder2 fs-2 text-muted"></i><p class="text-muted mt-2">No documents</p></div>{% endif %}
+        </div></div>
+      </div>
+      <div class="tab-pane fade" id="note-tab">
+        <div class="card crm-card"><div class="card-header d-flex justify-content-between"><span>Notes</span><a href="{% url 'notes:create' %}?project={{ project.pk }}" class="btn btn-sm btn-primary"><i class="bi bi-plus"></i> Add</a></div>
+        <div class="card-body">
+          {% for note in notes %}<div class="note-card mb-3"><div class="note-header"><strong>{{ note.title }}</strong><small class="text-muted">{{ note.created_at|date:"d M Y" }}</small></div><p class="mb-0 mt-1">{{ note.content }}</p></div>
+          {% empty %}<div class="text-center text-muted py-3"><i class="bi bi-sticky fs-2"></i><p class="mt-2">No notes</p></div>{% endfor %}
+        </div></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

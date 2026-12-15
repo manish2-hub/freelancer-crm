@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-header">
+  <div><h1 class="page-title">{{ page_title }}</h1></div>
+  <div class="page-actions"><a href="{% url 'clients:list' %}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Back</a></div>
+</div>
+<div class="row">
+  <div class="col-xl-8">
+    <div class="card crm-card">
+      <div class="card-header"><h5 class="card-title mb-0">Client Information</h5></div>
+      <div class="card-body">
+        <form method="post" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+          <div class="row g-3">
+            <div class="col-md-6"><label class="form-label fw-semibold">Full Name *</label>{{ form.name }}{% if form.name.errors %}<div class="invalid-feedback d-block">{{ form.name.errors.0 }}</div>{% endif %}</div>
+            <div class="col-md-6"><label class="form-label fw-semibold">Company Name</label>{{ form.company_name }}</div>
+            <div class="col-md-6"><label class="form-label fw-semibold">Phone *</label>{{ form.phone }}</div>
+            <div class="col-md-6"><label class="form-label fw-semibold">WhatsApp</label>{{ form.whatsapp }}</div>
+            <div class="col-md-6"><label class="form-label fw-semibold">Email</label>{{ form.email }}</div>
+            <div class="col-md-6"><label class="form-label fw-semibold">Website</label>{{ form.website }}</div>
+            <div class="col-md-6"><label class="form-label fw-semibold">GST Number</label>{{ form.gst_number }}</div>
+            <div class="col-md-6"><label class="form-label fw-semibold">PAN Number</label>{{ form.pan_number }}</div>
+            <div class="col-12"><label class="form-label fw-semibold">Address</label>{{ form.address }}</div>
+            <div class="col-md-4"><label class="form-label fw-semibold">City</label>{{ form.city }}</div>
+            <div class="col-md-4"><label class="form-label fw-semibold">State</label>{{ form.state }}</div>
+            <div class="col-md-4"><label class="form-label fw-semibold">Pincode</label>{{ form.pincode }}</div>
+            <div class="col-md-6"><label class="form-label fw-semibold">Source</label>{{ form.source }}</div>
+            <div class="col-md-6"><label class="form-label fw-semibold">Status</label>{{ form.status }}</div>
+            <div class="col-12"><label class="form-label fw-semibold">Notes</label>{{ form.notes }}</div>
+            <div class="col-12"><label class="form-label fw-semibold">Avatar</label>{{ form.avatar }}</div>
+          </div>
+          <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary px-4"><i class="bi bi-check2 me-1"></i>Save Client</button>
+            <a href="{% url 'clients:list' %}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

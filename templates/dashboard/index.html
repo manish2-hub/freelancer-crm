@@ -1,0 +1,322 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Dashboard - FreelancerCRM{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Dashboard</h1>
+    <p class="page-subtitle">Welcome back, {{ user.get_full_name|default:user.username }}! Here's your business overview.</p>
+  </div>
+  <div class="page-actions">
+    <a href="{% url 'clients:create' %}" class="btn btn-primary me-2"><i class="bi bi-person-plus me-1"></i>Add Client</a>
+    <a href="{% url 'projects:create' %}" class="btn btn-success"><i class="bi bi-plus-circle me-1"></i>New Project</a>
+  </div>
+</div>
+
+<!-- Stats Row 1 -->
+<div class="row g-4 mb-4">
+  <div class="col-xl-3 col-md-6">
+    <div class="stat-card stat-blue">
+      <div class="stat-icon"><i class="bi bi-people-fill"></i></div>
+      <div class="stat-info">
+        <div class="stat-value">{{ total_clients }}</div>
+        <div class="stat-label">Total Clients</div>
+      </div>
+      <a href="{% url 'clients:list' %}" class="stat-link"><i class="bi bi-arrow-right-circle"></i></a>
+    </div>
+  </div>
+  <div class="col-xl-3 col-md-6">
+    <div class="stat-card stat-purple">
+      <div class="stat-icon"><i class="bi bi-funnel-fill"></i></div>
+      <div class="stat-info">
+        <div class="stat-value">{{ total_leads }}</div>
+        <div class="stat-label">Total Leads</div>
+      </div>
+      <a href="{% url 'leads:list' %}" class="stat-link"><i class="bi bi-arrow-right-circle"></i></a>
+    </div>
+  </div>
+  <div class="col-xl-3 col-md-6">
+    <div class="stat-card stat-orange">
+      <div class="stat-icon"><i class="bi bi-kanban-fill"></i></div>
+      <div class="stat-info">
+        <div class="stat-value">{{ active_projects }}</div>
+        <div class="stat-label">Active Projects</div>
+      </div>
+      <a href="{% url 'projects:list' %}?status=in_progress" class="stat-link"><i class="bi bi-arrow-right-circle"></i></a>
+    </div>
+  </div>
+  <div class="col-xl-3 col-md-6">
+    <div class="stat-card stat-green">
+      <div class="stat-icon"><i class="bi bi-check-circle-fill"></i></div>
+      <div class="stat-info">
+        <div class="stat-value">{{ completed_projects }}</div>
+        <div class="stat-label">Completed Projects</div>
+      </div>
+      <a href="{% url 'projects:list' %}?status=completed" class="stat-link"><i class="bi bi-arrow-right-circle"></i></a>
+    </div>
+  </div>
+</div>
+
+<!-- Stats Row 2 - Financial -->
+<div class="row g-4 mb-4">
+  <div class="col-xl-3 col-md-6">
+    <div class="stat-card stat-teal">
+      <div class="stat-icon"><i class="bi bi-currency-rupee"></i></div>
+      <div class="stat-info">
+        <div class="stat-value">&#8377;{{ monthly_revenue|floatformat:0|intcomma }}</div>
+        <div class="stat-label">Monthly Revenue</div>
+      </div>
+      <a href="{% url 'reports:revenue' %}" class="stat-link"><i class="bi bi-arrow-right-circle"></i></a>
+    </div>
+  </div>
+  <div class="col-xl-3 col-md-6">
+    <div class="stat-card stat-red">
+      <div class="stat-icon"><i class="bi bi-receipt"></i></div>
+      <div class="stat-info">
+        <div class="stat-value">&#8377;{{ total_expenses_month|floatformat:0|intcomma }}</div>
+        <div class="stat-label">Monthly Expenses</div>
+      </div>
+      <a href="{% url 'expenses:list' %}" class="stat-link"><i class="bi bi-arrow-right-circle"></i></a>
+    </div>
+  </div>
+  <div class="col-xl-3 col-md-6">
+    <div class="stat-card {% if net_profit >= 0 %}stat-green{% else %}stat-red{% endif %}">
+      <div class="stat-icon"><i class="bi bi-graph-up-arrow"></i></div>
+      <div class="stat-info">
+        <div class="stat-value">&#8377;{{ net_profit|floatformat:0|intcomma }}</div>
+        <div class="stat-label">Net Profit (Year)</div>
+      </div>
+      <a href="{% url 'reports:revenue' %}" class="stat-link"><i class="bi bi-arrow-right-circle"></i></a>
+    </div>
+  </div>
+  <div class="col-xl-3 col-md-6">
+    <div class="stat-card stat-warning">
+      <div class="stat-icon"><i class="bi bi-hourglass-split"></i></div>
+      <div class="stat-info">
+        <div class="stat-value">&#8377;{{ pending_payments|floatformat:0|intcomma }}</div>
+        <div class="stat-label">Pending Payments</div>
+      </div>
+      <a href="{% url 'payments:list' %}" class="stat-link"><i class="bi bi-arrow-right-circle"></i></a>
+    </div>
+  </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-4 mb-4">
+  <div class="col-xl-8">
+    <div class="card crm-card">
+      <div class="card-header">
+        <h5 class="card-title"><i class="bi bi-bar-chart-fill me-2 text-primary"></i>Revenue vs Expenses (Last 6 Months)</h5>
+      </div>
+      <div class="card-body">
+        <canvas id="revenueChart" height="100"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-4">
+    <div class="card crm-card">
+      <div class="card-header">
+        <h5 class="card-title"><i class="bi bi-pie-chart-fill me-2 text-purple"></i>Lead Pipeline</h5>
+      </div>
+      <div class="card-body">
+        <canvas id="leadChart" height="200"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Items Row -->
+<div class="row g-4 mb-4">
+  <!-- Recent Projects -->
+  <div class="col-xl-6">
+    <div class="card crm-card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="card-title mb-0"><i class="bi bi-kanban me-2 text-orange"></i>Recent Projects</h5>
+        <a href="{% url 'projects:list' %}" class="btn btn-sm btn-outline-primary">View All</a>
+      </div>
+      <div class="card-body p-0">
+        {% if recent_projects %}
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead><tr><th>Project</th><th>Client</th><th>Status</th><th>Progress</th></tr></thead>
+            <tbody>
+              {% for project in recent_projects %}
+              <tr>
+                <td><a href="{% url 'projects:detail' project.pk %}" class="text-decoration-none fw-medium">{{ project.project_name|truncatechars:25 }}</a></td>
+                <td><small class="text-muted">{{ project.client.name }}</small></td>
+                <td><span class="badge status-{{ project.status }}">{{ project.get_status_display }}</span></td>
+                <td>
+                  <div class="progress" style="height:6px;width:80px">
+                    <div class="progress-bar bg-success" style="width:{{ project.progress_percentage }}%"></div>
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="empty-state p-4"><i class="bi bi-kanban fs-1 text-muted"></i><p class="text-muted mt-2">No projects yet</p><a href="{% url 'projects:create' %}" class="btn btn-primary btn-sm">Add Project</a></div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Payments -->
+  <div class="col-xl-6">
+    <div class="card crm-card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="card-title mb-0"><i class="bi bi-cash-stack me-2 text-success"></i>Recent Payments</h5>
+        <a href="{% url 'payments:list' %}" class="btn btn-sm btn-outline-success">View All</a>
+      </div>
+      <div class="card-body p-0">
+        {% if recent_payments %}
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead><tr><th>Client</th><th>Amount</th><th>Type</th><th>Date</th></tr></thead>
+            <tbody>
+              {% for payment in recent_payments %}
+              <tr>
+                <td><span class="fw-medium">{{ payment.project.client.name }}</span><br><small class="text-muted">{{ payment.project.project_name|truncatechars:20 }}</small></td>
+                <td><span class="text-success fw-bold">&#8377;{{ payment.amount|floatformat:0|intcomma }}</span></td>
+                <td><span class="badge bg-info">{{ payment.get_payment_type_display }}</span></td>
+                <td><small>{{ payment.payment_date }}</small></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="empty-state p-4"><i class="bi bi-cash-stack fs-1 text-muted"></i><p class="text-muted mt-2">No payments yet</p></div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Row 3: Upcoming Renewals + New Clients -->
+<div class="row g-4">
+  <div class="col-xl-6">
+    <div class="card crm-card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="card-title mb-0"><i class="bi bi-tools me-2 text-warning"></i>Upcoming Renewals</h5>
+        <a href="{% url 'maintenance:list' %}" class="btn btn-sm btn-outline-warning">View All</a>
+      </div>
+      <div class="card-body p-0">
+        {% if upcoming_renewals %}
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead><tr><th>Contract</th><th>Client</th><th>Renewal</th><th>Days</th></tr></thead>
+            <tbody>
+              {% for contract in upcoming_renewals %}
+              <tr>
+                <td><a href="{% url 'maintenance:detail' contract.pk %}" class="text-decoration-none">{{ contract.contract_name|truncatechars:25 }}</a></td>
+                <td><small>{{ contract.client.name }}</small></td>
+                <td><small>{{ contract.renewal_date }}</small></td>
+                <td>
+                  {% if contract.days_until_renewal <= 7 %}
+                  <span class="badge bg-danger">{{ contract.days_until_renewal }}d</span>
+                  {% elif contract.days_until_renewal <= 15 %}
+                  <span class="badge bg-warning text-dark">{{ contract.days_until_renewal }}d</span>
+                  {% else %}
+                  <span class="badge bg-info">{{ contract.days_until_renewal }}d</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="empty-state p-4"><i class="bi bi-tools fs-1 text-muted"></i><p class="text-muted mt-2">No upcoming renewals</p></div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-6">
+    <div class="card crm-card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="card-title mb-0"><i class="bi bi-people me-2 text-primary"></i>Recent Clients</h5>
+        <a href="{% url 'clients:list' %}" class="btn btn-sm btn-outline-primary">View All</a>
+      </div>
+      <div class="card-body p-0">
+        {% if recent_clients %}
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead><tr><th>Client</th><th>Phone</th><th>Source</th><th>Status</th></tr></thead>
+            <tbody>
+              {% for client in recent_clients %}
+              <tr>
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    <div class="mini-avatar">{{ client.initials }}</div>
+                    <div>
+                      <a href="{% url 'clients:detail' client.pk %}" class="text-decoration-none fw-medium">{{ client.name }}</a>
+                      {% if client.company_name %}<br><small class="text-muted">{{ client.company_name }}</small>{% endif %}
+                    </div>
+                  </div>
+                </td>
+                <td><small>{{ client.phone }}</small></td>
+                <td><span class="badge bg-light text-dark border">{{ client.get_source_display }}</span></td>
+                <td><span class="badge status-{{ client.status }}">{{ client.get_status_display }}</span></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="empty-state p-4"><i class="bi bi-people fs-1 text-muted"></i><p class="text-muted mt-2">No clients yet</p><a href="{% url 'clients:create' %}" class="btn btn-primary btn-sm">Add Client</a></div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const months = {{ months_labels_json|safe }};
+const revenues = {{ monthly_revenue_json|safe }};
+const expenses = {{ monthly_expense_json|safe }};
+const leadStats = {{ lead_stats_json|safe }};
+
+// Revenue vs Expense Chart
+const revCtx = document.getElementById('revenueChart').getContext('2d');
+new Chart(revCtx, {
+  type: 'bar',
+  data: {
+    labels: months,
+    datasets: [
+      { label: 'Revenue', data: revenues, backgroundColor: 'rgba(37,99,235,0.8)', borderRadius: 6 },
+      { label: 'Expenses', data: expenses, backgroundColor: 'rgba(239,68,68,0.7)', borderRadius: 6 }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: true,
+    plugins: { legend: { position: 'top' } },
+    scales: { y: { beginAtZero: true, ticks: { callback: v => '\u20B9' + v.toLocaleString('en-IN') } } }
+  }
+});
+
+// Lead Pipeline Chart
+const leadCtx = document.getElementById('leadChart').getContext('2d');
+new Chart(leadCtx, {
+  type: 'doughnut',
+  data: {
+    labels: ['New', 'Contacted', 'Follow Up', 'Proposal', 'Negotiation', 'Won', 'Lost'],
+    datasets: [{
+      data: [leadStats.new, leadStats.contacted, leadStats.follow_up, leadStats.proposal_sent, leadStats.negotiation, leadStats.won, leadStats.lost],
+      backgroundColor: ['#3b82f6','#8b5cf6','#f59e0b','#06b6d4','#f97316','#22c55e','#ef4444'],
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: true,
+    plugins: { legend: { position: 'bottom', labels: { font: { size: 11 }, padding: 8 } } },
+    cutout: '65%'
+  }
+});
+</script>
+{% endblock %}

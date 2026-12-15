@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block content %}
+<div class="page-header">
+  <div><h1 class="page-title">Payment #{{ payment.pk }}</h1></div>
+  <div class="page-actions">
+    <a href="{% url 'payments:edit' payment.pk %}" class="btn btn-primary me-2"><i class="bi bi-pencil me-1"></i>Edit</a>
+    <a href="{% url 'payments:delete' payment.pk %}" class="btn btn-outline-danger"><i class="bi bi-trash"></i></a>
+  </div>
+</div>
+<div class="row"><div class="col-md-6">
+  <div class="card crm-card"><div class="card-body">
+    <div class="text-center mb-4"><div class="text-success fw-bold" style="font-size:2.5rem">&#8377;{{ payment.amount|floatformat:0|intcomma }}</div><span class="badge bg-success">{{ payment.get_status_display }}</span></div>
+    <div class="info-list">
+      <div class="info-item"><i class="bi bi-person text-primary"></i><div><small class="text-muted">Client</small><div>{{ payment.project.client.name }}</div></div></div>
+      <div class="info-item"><i class="bi bi-kanban text-primary"></i><div><small class="text-muted">Project</small><div>{{ payment.project.project_name }}</div></div></div>
+      <div class="info-item"><i class="bi bi-tag text-primary"></i><div><small class="text-muted">Type</small><div>{{ payment.get_payment_type_display }}</div></div></div>
+      <div class="info-item"><i class="bi bi-credit-card text-primary"></i><div><small class="text-muted">Mode</small><div>{{ payment.get_payment_mode_display }}</div></div></div>
+      <div class="info-item"><i class="bi bi-calendar3 text-primary"></i><div><small class="text-muted">Date</small><div>{{ payment.payment_date }}</div></div></div>
+      {% if payment.transaction_id %}<div class="info-item"><i class="bi bi-hash text-primary"></i><div><small class="text-muted">Transaction ID</small><div>{{ payment.transaction_id }}</div></div></div>{% endif %}
+      {% if payment.invoice_number %}<div class="info-item"><i class="bi bi-file-text text-primary"></i><div><small class="text-muted">Invoice #</small><div>{{ payment.invoice_number }}</div></div></div>{% endif %}
+    </div>
+    {% if payment.notes %}<hr><small class="text-muted">Notes</small><p class="mt-1">{{ payment.notes }}</p>{% endif %}
+    {% if payment.receipt %}<hr><a href="{{ payment.receipt.url }}" class="btn btn-outline-primary btn-sm" download><i class="bi bi-download me-1"></i>Download Receipt</a>{% endif %}
+  </div></div>
+</div></div>
+{% endblock %}

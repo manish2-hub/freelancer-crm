@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block content %}
+<div class="page-header"><div><h1 class="page-title">Project Report</h1></div></div>
+<div class="row g-4 mb-4">
+  {% for row in status_data %}
+  <div class="col-md-3">
+    <div class="card crm-card text-center p-3">
+      <div class="fw-bold fs-4">{{ row.count }}</div>
+      <div class="text-muted">{{ row.status|title|replace_underscore }}</div>
+      <div class="text-success small">&#8377;{{ row.total|floatformat:0|intcomma }}</div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+<div class="card crm-card"><div class="card-header"><h5 class="card-title mb-0">Project Status Summary</h5></div>
+<div class="card-body p-0"><div class="table-responsive"><table class="table table-hover mb-0">
+  <thead><tr><th>Status</th><th>Count</th><th>Total Value</th></tr></thead>
+  <tbody>
+    {% for row in status_data %}
+    <tr>
+      <td><span class="badge status-{{ row.status }}">{{ row.status|title }}</span></td>
+      <td>{{ row.count }}</td>
+      <td>&#8377;{{ row.total|floatformat:0|intcomma }}</td>
+    </tr>
+    {% empty %}<tr><td colspan="3" class="text-center text-muted">No data</td></tr>{% endfor %}
+  </tbody>
+</table></div></div></div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-header"><div><h1 class="page-title">Backup &amp; Drive Sync</h1><p class="page-subtitle">One click exports all <b>non-sensitive</b> records (clients, projects, infra, paths, commands, renewals). Vault secrets are never exported.</p></div></div>
+<div class="row g-3">
+  <div class="col-lg-6"><div class="crm-card h-100"><div class="card-body">
+    <h6><i class="bi bi-cloud-arrow-up-fill text-info me-2"></i>Export Master Backup</h6>
+    <p class="text-secondary small">Bundle = Markdown + PDF, zipped.</p>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{% url 'infra:backup_download' 'zip' %}" class="btn btn-primary"><i class="bi bi-download me-1"></i>Download ZIP</a>
+      <a href="{% url 'infra:backup_download' 'pdf' %}" class="btn btn-outline-secondary">PDF</a>
+      <a href="{% url 'infra:backup_download' 'md' %}" class="btn btn-outline-secondary">Markdown</a>
+    </div>
+    <hr class="border-secondary-subtle">
+    <form method="post" action="{% url 'infra:backup_drive' %}">{% csrf_token %}
+      <button class="btn btn-success" {% if not drive_ok %}disabled{% endif %}><i class="bi bi-google me-1"></i>Sync to Google Drive</button>
+      {% if not drive_ok %}<div class="form-text mt-2">Not configured. Set <code>GDRIVE_SERVICE_ACCOUNT_FILE</code> and <code>GDRIVE_FOLDER_ID</code> in <code>.env</code> (steps in README_PREMIUM.md).</div>{% endif %}
+    </form>
+  </div></div></div>
+  <div class="col-lg-6"><div class="crm-card h-100"><div class="card-body">
+    <h6><i class="bi bi-journal-text text-warning me-2"></i>Notebook summary sheet</h6>
+    <p class="text-secondary small">A compact, print-friendly page: sites, servers, paths, commands and the renewal calendar — for your paper notebook.</p>
+    <a href="{% url 'infra:print_sheet' %}" target="_blank" class="btn btn-outline-warning"><i class="bi bi-printer me-1"></i>Open printable sheet</a>
+  </div></div></div>
+</div>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block content %}
+<div class="page-header">
+  <div><h1 class="page-title">Expenses</h1><p class="page-subtitle">&#8377;{{ total|floatformat:0|intcomma }} total (filtered)</p></div>
+  <div class="page-actions"><a href="{% url 'expenses:create' %}" class="btn btn-primary"><i class="bi bi-plus-circle me-1"></i>Add Expense</a></div>
+</div>
+<div class="card crm-card">
+  <div class="card-header">
+    <form method="get" class="row g-2 align-items-center">
+      <div class="col-md-4"><input type="text" name="search" class="form-control" placeholder="Search expenses..." value="{{ search }}"></div>
+      <div class="col-md-3"><select name="category" class="form-select"><option value="">All Categories</option>{% for v,l in category_choices %}<option value="{{ v }}" {% if category == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+      <div class="col-auto"><button type="submit" class="btn btn-primary">Filter</button><a href="{% url 'expenses:list' %}" class="btn btn-outline-secondary ms-1">Clear</a></div>
+    </form>
+  </div>
+  <div class="card-body p-0">
+    {% if expenses %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead><tr><th>Title</th><th>Category</th><th>Amount</th><th>Vendor</th><th>Mode</th><th>Date</th><th>Actions</th></tr></thead>
+        <tbody>
+          {% for exp in expenses %}
+          <tr>
+            <td><span class="fw-medium">{{ exp.title }}</span>{% if exp.description %}<br><small class="text-muted">{{ exp.description|truncatechars:40 }}</small>{% endif %}</td>
+            <td><span class="badge bg-light text-dark border">{{ exp.get_category_display }}</span></td>
+            <td><span class="text-danger fw-bold">&#8377;{{ exp.amount|floatformat:0|intcomma }}</span></td>
+            <td><small>{{ exp.vendor|default:"-" }}</small></td>
+            <td><small>{{ exp.get_payment_mode_display }}</small></td>
+            <td>{{ exp.expense_date }}</td>
+            <td>
+              <div class="btn-group btn-group-sm">
+                <a href="{% url 'expenses:edit' exp.pk %}" class="btn btn-outline-secondary"><i class="bi bi-pencil"></i></a>
+                <a href="{% url 'expenses:delete' exp.pk %}" class="btn btn-outline-danger"><i class="bi bi-trash"></i></a>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include 'partials/pagination.html' with page_obj=expenses %}
+    {% else %}
+    <div class="empty-state"><i class="bi bi-receipt fs-1 text-muted"></i><h5 class="mt-3">No expenses found</h5><a href="{% url 'expenses:create' %}" class="btn btn-primary">Add Expense</a></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

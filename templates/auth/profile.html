@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-header"><div><h1 class="page-title">Profile Settings</h1></div></div>
+<div class="row g-4">
+  <div class="col-xl-4">
+    <div class="card crm-card text-center p-4">
+      <div class="profile-avatar mx-auto mb-3">{{ user.get_full_name|slice:":2"|upper|default:user.username|slice:":2"|upper }}</div>
+      <h5>{{ user.get_full_name|default:user.username }}</h5>
+      <p class="text-muted">{{ user.email }}</p>
+      <span class="badge bg-primary">Admin</span>
+    </div>
+  </div>
+  <div class="col-xl-8">
+    <div class="card crm-card mb-4"><div class="card-header"><h5 class="card-title mb-0">Personal Information</h5></div>
+    <div class="card-body">
+      <form method="post" enctype="multipart/form-data">{% csrf_token %}
+        <input type="hidden" name="form_type" value="user">
+        <div class="row g-3">
+          <div class="col-md-6"><label class="form-label fw-semibold">First Name</label>{{ user_form.first_name }}</div>
+          <div class="col-md-6"><label class="form-label fw-semibold">Last Name</label>{{ user_form.last_name }}</div>
+          <div class="col-12"><label class="form-label fw-semibold">Email</label>{{ user_form.email }}</div>
+          <div class="col-md-6"><label class="form-label fw-semibold">Phone</label>{{ profile_form.phone }}</div>
+          <div class="col-md-6"><label class="form-label fw-semibold">WhatsApp</label>{{ profile_form.whatsapp }}</div>
+          <div class="col-12"><label class="form-label fw-semibold">Bio</label>{{ profile_form.bio }}</div>
+          <div class="col-12"><label class="form-label fw-semibold">Avatar</label>{{ profile_form.avatar }}</div>
+        </div>
+        <hr>
+        <h6 class="fw-bold mb-3">Business Information</h6>
+        <div class="row g-3">
+          <div class="col-md-6"><label class="form-label fw-semibold">Business Name</label>{{ profile_form.business_name }}</div>
+          <div class="col-md-6"><label class="form-label fw-semibold">Business Email</label>{{ profile_form.business_email }}</div>
+          <div class="col-md-6"><label class="form-label fw-semibold">Business Phone</label>{{ profile_form.business_phone }}</div>
+          <div class="col-md-6"><label class="form-label fw-semibold">GST Number</label>{{ profile_form.gst_number }}</div>
+          <div class="col-12"><label class="form-label fw-semibold">Business Address</label>{{ profile_form.business_address }}</div>
+          <div class="col-md-6"><label class="form-label fw-semibold">Website</label>{{ profile_form.website }}</div>
+          <div class="col-md-6"><label class="form-label fw-semibold">Logo</label>{{ profile_form.business_logo }}</div>
+          <div class="col-md-6"><label class="form-label fw-semibold">Currency</label>{{ profile_form.currency }}</div>
+          <div class="col-md-6"><label class="form-label fw-semibold">Theme</label>{{ profile_form.theme }}</div>
+        </div>
+        <div class="mt-4"><button type="submit" class="btn btn-primary px-4"><i class="bi bi-check2 me-1"></i>Save Changes</button></div>
+      </form>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

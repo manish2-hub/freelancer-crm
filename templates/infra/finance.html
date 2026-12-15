@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-header">
+  <div><h1 class="page-title">Finance &amp; Net Profit</h1><p class="page-subtitle">Revenue vs expenses, pending receivables and per-client profit for {{ s.year }}.</p></div>
+  <div class="page-actions"><form method="get"><select name="year" class="form-select form-select-sm" onchange="this.form.submit()">{% for y in years %}<option value="{{ y }}" {% if y == s.year %}selected{% endif %}>{{ y }}</option>{% endfor %}</select></form></div>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3"><div class="stat-card stat-blue"><div class="stat-icon"><i class="bi bi-cash-stack"></i></div><div><div class="stat-value" data-prefix="₹" data-count="{{ s.revenue|floatformat:0 }}">₹0</div><div class="stat-label">Revenue received</div></div></div></div>
+  <div class="col-6 col-xl-3"><div class="stat-card stat-purple"><div class="stat-icon"><i class="bi bi-receipt"></i></div><div><div class="stat-value" data-prefix="₹" data-count="{{ s.expenses|floatformat:0 }}">₹0</div><div class="stat-label">Expenses (server/domain ₹{{ s.infra_expenses|floatformat:0 }})</div></div></div></div>
+  <div class="col-6 col-xl-3"><div class="stat-card" style="background:linear-gradient(135deg,#047857,#10b981);color:#fff"><div class="stat-icon" style="background:rgba(255,255,255,.15)"><i class="bi bi-graph-up-arrow"></i></div><div><div class="stat-value" data-prefix="₹" data-count="{{ s.net_profit|floatformat:0 }}">₹0</div><div class="stat-label">Net profit · {{ s.margin }}% margin</div></div></div></div>
+  <div class="col-6 col-xl-3"><div class="stat-card" style="background:linear-gradient(135deg,#b45309,#f59e0b);color:#fff"><div class="stat-icon" style="background:rgba(255,255,255,.15)"><i class="bi bi-hourglass-split"></i></div><div><div class="stat-value" data-prefix="₹" data-count="{{ s.pending|floatformat:0 }}">₹0</div><div class="stat-label">Pending from clients</div></div></div></div>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-lg-8"><div class="crm-card"><div class="card-header"><h6 class="card-title">Revenue vs expense · last 12 months</h6></div><div class="card-body"><div style="height:300px"><canvas id="revChart"></canvas></div></div></div></div>
+  <div class="col-lg-4"><div class="crm-card"><div class="card-header"><h6 class="card-title">Net profit by client</h6></div><div class="card-body"><div style="height:300px"><canvas id="clientChart"></canvas></div></div></div></div>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-md-6"><div class="crm-card p-3"><div class="text-secondary small">AMC &amp; renewals billed per year</div><div class="stat-value mt-1" data-prefix="₹" data-count="{{ s.amc_yearly|floatformat:0 }}">₹0</div></div></div>
+  <div class="col-md-6"><div class="crm-card p-3"><div class="text-secondary small">Your yearly server/domain renewal cost</div><div class="stat-value mt-1" data-prefix="₹" data-count="{{ s.renewal_cost|floatformat:0 }}">₹0</div></div></div>
+</div>
+<div class="crm-card mb-4"><div class="card-header"><h6 class="card-title">Per-client profitability</h6></div>
+<div class="table-responsive"><table class="table align-middle mb-0">
+<thead><tr><th>Client</th><th class="text-end">Revenue</th><th class="text-end">Project expenses</th><th class="text-end">Server/domain (yr)</th><th class="text-end">Net</th><th class="text-end">Pending</th><th class="text-end">AMC / yr</th></tr></thead><tbody>
+{% for r in s.clients %}<tr><td><a href="{% url 'clients:detail' r.client.pk %}">{{ r.client.display_name }}</a></td>
+<td class="text-end">₹{{ r.revenue|floatformat:0 }}</td><td class="text-end">₹{{ r.expense|floatformat:0 }}</td><td class="text-end">₹{{ r.infra_cost|floatformat:0 }}</td>
+<td class="text-end fw-semibold {% if r.net < 0 %}text-danger{% else %}text-success{% endif %}">₹{{ r.net|floatformat:0 }}</td>
+<td class="text-end {% if r.pending > 0 %}text-warning{% endif %}">₹{{ r.pending|floatformat:0 }}</td><td class="text-end">₹{{ r.amc_yearly|floatformat:0 }}</td></tr>
+{% empty %}<tr><td colspan="7" class="text-center text-secondary py-4">No data for {{ s.year }}.</td></tr>{% endfor %}</tbody></table></div></div>
+<div class="crm-card"><div class="card-header"><h6 class="card-title">Pending invoices / payments</h6></div>
+<div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Invoice</th><th>Client</th><th>Project</th><th>Due</th><th class="text-end">Amount</th></tr></thead><tbody>
+{% for p in s.receivables %}<tr><td>{{ p.invoice_number|default:"—" }}</td><td>{{ p.project.client.display_name }}</td><td>{{ p.project.project_name }}</td><td>{% if p.due_date %}{{ p.due_date|date:"d M Y" }}{% if p.due_date < today %} <span class="badge-soft b-red">overdue</span>{% endif %}{% else %}—{% endif %}</td><td class="text-end">₹{{ p.amount|floatformat:0 }}</td></tr>
+{% empty %}<tr><td colspan="5" class="text-center text-secondary py-4">No pending payments.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}
+{% block extra_js %}
+<script>
+(function(){
+  const S = {{ series_json|safe }}, T = {{ top_json|safe }};
+  const ctx = document.getElementById('revChart').getContext('2d');
+  const g1 = ctx.createLinearGradient(0,0,0,300); g1.addColorStop(0,'rgba(99,102,241,.9)'); g1.addColorStop(1,'rgba(99,102,241,.25)');
+  const g2 = ctx.createLinearGradient(0,0,0,300); g2.addColorStop(0,'rgba(244,114,182,.9)'); g2.addColorStop(1,'rgba(244,114,182,.25)');
+  new Chart(ctx, {type:'bar', data:{labels:S.labels, datasets:[
+    {label:'Revenue', data:S.revenue, backgroundColor:g1, borderRadius:8, order:2},
+    {label:'Expense', data:S.expense, backgroundColor:g2, borderRadius:8, order:2},
+    {label:'Profit', data:S.profit, type:'line', borderColor:'#34d399', backgroundColor:'#34d399', tension:.4, pointRadius:3, order:1}]},
+    options:{responsive:true, maintainAspectRatio:false, interaction:{mode:'index',intersect:false}, scales:{y:{ticks:{callback:v=>'₹'+v.toLocaleString('en-IN')}}}, plugins:{legend:{position:'bottom'}}}});
+  new Chart(document.getElementById('clientChart'), {type:'bar', data:{labels:T.labels, datasets:[{data:T.net, backgroundColor:T.net.map(v=>v<0?'#ef4444':'#22d3ee'), borderRadius:6}]},
+    options:{indexAxis:'y', responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{x:{ticks:{callback:v=>'₹'+v.toLocaleString('en-IN')}}}}});
+})();
+</script>
+{% endblock %}

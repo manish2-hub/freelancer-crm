@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-header">
+  <div><h1 class="page-title">{{ page_title }}</h1></div>
+  <div class="page-actions"><a href="{% url 'projects:list' %}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Back</a></div>
+</div>
+<div class="row"><div class="col-xl-9">
+  <div class="card crm-card"><div class="card-header"><h5 class="card-title mb-0">Project Details</h5></div>
+  <div class="card-body">
+    <form method="post" novalidate>{% csrf_token %}
+      <div class="row g-3">
+        <div class="col-12"><label class="form-label fw-semibold">Project Name *</label>{{ form.project_name }}</div>
+        <div class="col-md-6"><label class="form-label fw-semibold">Client *</label>{{ form.client }}</div>
+        <div class="col-md-6"><label class="form-label fw-semibold">Service Type *</label>{{ form.service_type }}</div>
+        <div class="col-12"><label class="form-label fw-semibold">Description</label>{{ form.description }}</div>
+        <div class="col-md-4"><label class="form-label fw-semibold">Start Date *</label>{{ form.start_date }}</div>
+        <div class="col-md-4"><label class="form-label fw-semibold">Deadline</label>{{ form.deadline }}</div>
+        <div class="col-md-4"><label class="form-label fw-semibold">Project Cost (&#8377;) *</label>{{ form.project_cost }}</div>
+        <div class="col-md-4"><label class="form-label fw-semibold">Status</label>{{ form.status }}</div>
+        <div class="col-md-4"><label class="form-label fw-semibold">Priority</label>{{ form.priority }}</div>
+        <div class="col-md-4"><label class="form-label fw-semibold">Progress %</label>{{ form.progress_percentage }}</div>
+        <div class="col-md-6"><label class="form-label fw-semibold">Project URL</label>{{ form.project_url }}</div>
+        <div class="col-md-6"><label class="form-label fw-semibold">Repository URL</label>{{ form.repository_url }}</div>
+        <div class="col-12"><label class="form-label fw-semibold">Technologies (comma separated)</label>{{ form.technologies }}</div>
+      </div>
+      <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-primary px-4"><i class="bi bi-check2 me-1"></i>Save Project</button>
+        <a href="{% url 'projects:list' %}" class="btn btn-outline-secondary">Cancel</a>
+      </div>
+    </form>
+  </div></div>
+</div></div>
+{% endblock %}

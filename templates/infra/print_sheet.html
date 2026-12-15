@@ -1,0 +1,20 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Notebook sheet</title>
+<style>
+ body{font:12px/1.45 system-ui,Arial,sans-serif;color:#111;margin:18px}
+ h1{font-size:18px;margin:0 0 2px} h2{font-size:13px;margin:16px 0 6px;border-bottom:2px solid #111;padding-bottom:2px}
+ table{width:100%;border-collapse:collapse;margin-bottom:6px} td,th{border:1px solid #999;padding:3px 6px;text-align:left;vertical-align:top} th{background:#eee}
+ code{font-family:Consolas,monospace;font-size:11px}.red{color:#b91c1c;font-weight:700}.amber{color:#b45309;font-weight:700}
+ .note{color:#555;font-size:11px}.noprint{margin-bottom:10px}@media print{.noprint{display:none}}
+</style></head><body>
+<div class="noprint"><button onclick="window.print()">Print / Save as PDF</button></div>
+<h1>Infrastructure sheet</h1><div class="note">Generated {{ d.generated }} · no passwords on this sheet — write those by hand only if you must.</div>
+<h2>Renewals (soonest first)</h2>
+<table><tr><th>Item</th><th>Client</th><th>Type</th><th>Date</th><th>Days</th></tr>
+{% for i in d.radar %}<tr><td>{{ i.title }}</td><td>{{ i.client }}</td><td>{{ i.kind_label }}</td><td>{{ i.date|date:"d M Y" }}</td><td class="{% if i.days < 15 %}red{% elif i.days < 30 %}amber{% endif %}">{{ i.days }}</td></tr>{% endfor %}</table>
+<h2>Sites &amp; servers</h2>
+<table><tr><th>Project / Client</th><th>URL · IP</th><th>Server path</th><th>PC path</th><th>GitHub</th><th>Restart</th></tr>
+{% for x in d.infra %}<tr><td><b>{{ x.name }}</b><br>{{ x.client.display_name }}</td><td>{{ x.site_url }}<br><code>{{ x.server_ip|default:"" }}</code> {% if x.server_ip %}ssh {{ x.ssh_user }}@ :{{ x.ssh_port }}{% endif %}</td><td><code>{{ x.server_path }}</code></td><td><code>{{ x.local_path }}</code></td><td>{{ x.github_url }}</td><td>{% for c in x.commands.all|slice:":2" %}<code>{{ c.command }}</code><br>{% endfor %}</td></tr>{% endfor %}</table>
+<h2>Clients</h2>
+<table><tr><th>Client</th><th>Phone</th><th>Projects</th></tr>
+{% for c in d.clients %}<tr><td>{{ c.display_name }}</td><td>{{ c.phone }}</td><td>{% for p in c.projects.all %}{{ p.project_name }}{% if not forloop.last %}, {% endif %}{% endfor %}</td></tr>{% endfor %}</table>
+</body></html>

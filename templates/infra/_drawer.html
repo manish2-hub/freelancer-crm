@@ -1,0 +1,68 @@
+<div class="drawer-head">
+  <div style="min-width:0">
+    <div class="fw-bold text-truncate"><span class="pulse-dot pulse-{{ o.health }} me-2"></span>{{ o.name }}</div>
+    <div class="text-secondary small">{{ o.client.display_name }}{% if o.project %} · {{ o.project.project_name }}{% endif %}</div>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'infra:edit' o.pk %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a>
+    <button class="btn btn-sm btn-outline-secondary" data-close-drawer aria-label="Close"><i class="bi bi-x-lg"></i></button>
+  </div>
+</div>
+<div class="drawer-body">
+
+  <div class="drawer-section">
+    <h6>Status</h6>
+    <div class="d-flex align-items-center gap-3 flex-wrap">
+      <div><div class="fw-bold fs-5">{% if o.last_status == 'up' %}Online{% elif o.last_status == 'down' %}Down{% else %}Not checked{% endif %}</div>
+        <div class="text-secondary small">{% if o.last_checked_at %}Checked {{ o.last_checked_at|timesince }} ago{% endif %}{% if o.last_response_ms %} · {{ o.last_response_ms }} ms{% endif %}</div></div>
+      {% if uptime7 is not None %}<div class="ms-auto text-end"><div class="fw-bold">{{ uptime7 }}%</div><div class="text-secondary small">7-day uptime</div></div>{% endif %}
+    </div>
+    {% if checks %}<div class="spark mt-2">{% for c in checks reversed %}<i class="{% if c.is_up %}ok{% else %}bad{% endif %}" title="{{ c.checked_at|date:'d M H:i' }}"></i>{% endfor %}</div>{% endif %}
+    {% if o.ssl_days_left is not None %}<div class="mt-2"><span class="badge-soft {% if o.ssl_days_left < 15 %}b-red{% elif o.ssl_days_left < 30 %}b-amber{% else %}b-green{% endif %}">SSL expires in {{ o.ssl_days_left }} days ({{ o.ssl_expires_at|date:"d M Y" }})</span></div>{% endif %}
+    {% if o.site_url %}<button class="btn btn-sm btn-outline-info mt-3" data-check-now="{% url 'infra:check' o.pk %}" data-reload="{% url 'infra:drawer' o.pk %}"><i class="bi bi-activity me-1"></i>Check now</button>{% endif %}
+  </div>
+
+  <div class="drawer-section">
+    <h6>Server &amp; paths</h6>
+    {% if o.site_url %}<div class="kv"><span class="k">Site</span><span class="v"><a href="{{ o.site_url }}" target="_blank" rel="noopener">{{ o.site_url }}</a></span><button class="copy-btn" data-copy="{{ o.site_url }}"><i class="bi bi-clipboard"></i></button></div>{% endif %}
+    {% if o.server_ip %}<div class="kv"><span class="k">Server IP</span><span class="v mono">{{ o.server_ip }}</span><button class="copy-btn" data-copy="{{ o.server_ip }}"><i class="bi bi-clipboard"></i></button></div>
+    <div class="kv"><span class="k">SSH</span><span class="v mono">ssh {{ o.ssh_user }}@{{ o.server_ip }} -p {{ o.ssh_port }}</span><button class="copy-btn" data-copy="ssh {{ o.ssh_user }}@{{ o.server_ip }} -p {{ o.ssh_port }}"><i class="bi bi-clipboard"></i></button></div>{% endif %}
+    {% if o.provider %}<div class="kv"><span class="k">Provider</span><span class="v">{{ o.provider }}</span></div>{% endif %}
+    {% if o.server_path %}<div class="kv"><span class="k">Server path</span><span class="v mono">{{ o.server_path }}</span><button class="copy-btn" data-copy="{{ o.server_path }}"><i class="bi bi-clipboard"></i></button></div>{% endif %}
+    {% if o.local_path %}<div class="kv"><span class="k">Local PC path</span><span class="v mono">{{ o.local_path }}</span><button class="copy-btn" data-copy="{{ o.local_path }}"><i class="bi bi-clipboard"></i></button></div>{% endif %}
+    {% if o.github_url %}<div class="kv"><span class="k">GitHub</span><span class="v"><a href="{{ o.github_url }}" target="_blank" rel="noopener">{{ o.github_url }}</a></span><button class="copy-btn" data-copy="git clone {{ o.github_url }}" data-label="git clone copied"><i class="bi bi-clipboard"></i></button></div>{% endif %}
+    {% if o.db_engine or o.db_name %}<div class="kv"><span class="k">Database</span><span class="v mono">{{ o.db_engine }} · {{ o.db_name }} · {{ o.db_user }}@{{ o.db_host|default:"localhost" }}</span></div>{% endif %}
+    {% if o.notes %}<div class="kv"><span class="k">Notes</span><span class="v">{{ o.notes|linebreaksbr }}</span></div>{% endif %}
+  </div>
+
+  <div class="drawer-section">
+    <h6>Commands</h6>
+    {% for c in o.commands.all %}
+    <div class="mb-2">
+      <div class="small text-secondary mb-1">{{ c.label }}</div>
+      <div class="d-flex gap-2 align-items-start"><div class="cmd-block">{{ c.command }}</div>
+        <button class="copy-btn" data-copy="{{ c.command }}" data-label="{{ c.label }} copied"><i class="bi bi-clipboard"></i></button>
+        <form method="post" action="{% url 'infra:command_delete' c.pk %}" data-drawer-form>{% csrf_token %}<button class="copy-btn" title="Remove"><i class="bi bi-trash"></i></button></form></div>
+    </div>
+    {% empty %}<div class="text-secondary small mb-2">No commands saved yet.</div>{% endfor %}
+    <form method="post" action="{% url 'infra:command_add' o.pk %}" data-drawer-form class="mt-3">
+      {% csrf_token %}
+      <div class="row g-2"><div class="col-12 col-md-4">{{ command_form.label }}</div><div class="col-12 col-md-8">{{ command_form.command }}</div></div>
+      <button class="btn btn-sm btn-outline-primary mt-2"><i class="bi bi-plus-lg me-1"></i>Add command</button>
+    </form>
+  </div>
+
+  <div class="drawer-section">
+    <h6>Credentials <span class="text-secondary text-lowercase fw-normal">(encrypted)</span></h6>
+    {% for c in o.credentials.all %}
+    <div class="kv"><span class="k">{{ c.get_kind_display }}</span><span class="v">{{ c.label }}{% if c.username %} <span class="text-secondary">· {{ c.username }}</span>{% endif %}<div class="secret-val small text-info" id="dr-{{ c.pk }}" data-shown="0">••••••••••••</div></span>
+      <button class="copy-btn" data-reveal="{{ c.pk }}" data-target="dr-{{ c.pk }}" title="Reveal"><i class="bi bi-eye"></i></button>
+      <button class="copy-btn" data-copy-secret="{{ c.pk }}" title="Copy (clears in 30s)"><i class="bi bi-clipboard"></i></button></div>
+    {% empty %}<div class="text-secondary small">No credentials stored. <a href="{% url 'infra:vault' %}">Open vault</a>.</div>{% endfor %}
+  </div>
+
+  {% if o.renewals.all %}
+  <div class="drawer-section"><h6>Renewals</h6>
+    {% for r in o.renewals.all %}<div class="kv"><span class="k">{{ r.get_kind_display }}</span><span class="v">{{ r.title }}</span><span class="badge-soft {% if r.days_left < 15 %}b-red{% elif r.days_left < 30 %}b-amber{% else %}b-green{% endif %}">{{ r.days_left }}d</span></div>{% endfor %}
+  </div>{% endif %}
+</div>

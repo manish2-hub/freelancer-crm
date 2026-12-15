@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-header">
+  <div><h1 class="page-title">Documents</h1><p class="page-subtitle">{{ total_count }} total documents</p></div>
+  <div class="page-actions"><a href="{% url 'documents:upload' %}" class="btn btn-primary"><i class="bi bi-upload me-1"></i>Upload Document</a></div>
+</div>
+<div class="card crm-card">
+  <div class="card-header">
+    <form method="get" class="row g-2 align-items-center">
+      <div class="col-md-4"><input type="text" name="search" class="form-control" placeholder="Search documents..." value="{{ search }}"></div>
+      <div class="col-md-3"><select name="type" class="form-select"><option value="">All Types</option>{% for v,l in type_choices %}<option value="{{ v }}" {% if doc_type == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+      <div class="col-auto"><button type="submit" class="btn btn-primary">Filter</button></div>
+    </form>
+  </div>
+  <div class="card-body p-0">
+    {% if documents %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead><tr><th>Title</th><th>Type</th><th>Client</th><th>Project</th><th>Size</th><th>Uploaded</th><th>Actions</th></tr></thead>
+        <tbody>
+          {% for doc in documents %}
+          <tr>
+            <td>
+              <i class="bi bi-file-earmark{% if doc.file_extension == '.pdf' %}-pdf text-danger{% elif doc.file_extension in '.doc .docx' %}-word text-primary{% elif doc.file_extension in '.xls .xlsx' %}-excel text-success{% elif doc.file_extension in '.jpg .jpeg .png' %}-image text-warning{% else %} text-secondary{% endif %} me-2"></i>
+              <span class="fw-medium">{{ doc.title }}</span>
+            </td>
+            <td><span class="badge bg-light text-dark border">{{ doc.get_document_type_display }}</span></td>
+            <td>{% if doc.client %}<a href="{% url 'clients:detail' doc.client.pk %}" class="text-muted text-decoration-none">{{ doc.client.name }}</a>{% else %}-{% endif %}</td>
+            <td>{% if doc.project %}<small class="text-muted">{{ doc.project.project_name|truncatechars:25 }}</small>{% else %}-{% endif %}</td>
+            <td><small>{{ doc.file_size_display }}</small></td>
+            <td><small>{{ doc.created_at|date:"d M Y" }}</small></td>
+            <td>
+              <div class="btn-group btn-group-sm">
+                <a href="{{ doc.file.url }}" class="btn btn-outline-primary" download title="Download"><i class="bi bi-download"></i></a>
+                <a href="{% url 'documents:delete' doc.pk %}" class="btn btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></a>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include 'partials/pagination.html' with page_obj=documents %}
+    {% else %}
+    <div class="empty-state"><i class="bi bi-folder2-open fs-1 text-muted"></i><h5 class="mt-3">No documents found</h5><a href="{% url 'documents:upload' %}" class="btn btn-primary">Upload Document</a></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-header"><div><h1 class="page-title">Enable 2FA for the vault</h1><p class="page-subtitle">Scan with Google Authenticator / Authy / 1Password, then enter the 6-digit code.</p></div></div>
+<div class="crm-card"><div class="card-body">
+  {% if qr %}<img src="{{ qr }}" alt="QR code" width="200" height="200" class="bg-white p-2 rounded mb-3 d-block">{% endif %}
+  <div class="small text-secondary">Can’t scan? Enter this key manually:</div>
+  <div class="d-flex gap-2 align-items-center my-2"><code class="fs-6">{{ secret }}</code><button class="copy-btn" data-copy="{{ secret }}"><i class="bi bi-clipboard"></i></button></div>
+  <form method="post" class="d-flex gap-2 mt-3" style="max-width:320px">{% csrf_token %}
+    <input name="code" inputmode="numeric" maxlength="6" class="form-control" placeholder="123456" required autofocus>
+    <button class="btn btn-primary">Verify</button></form>
+</div></div>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block content %}
+<div class="page-header">
+  <div><h1 class="page-title">Revenue Report</h1></div>
+  <div class="page-actions">
+    <form method="get" class="d-flex gap-2 align-items-center">
+      <select name="year" class="form-select" style="width:120px" onchange="this.form.submit()">
+        {% for y in years %}<option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}</option>{% endfor %}
+      </select>
+    </form>
+    <a href="{% url 'reports:export_excel' %}" class="btn btn-success ms-2"><i class="bi bi-download me-1"></i>Export</a>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-md-4"><div class="stat-card stat-green"><div class="stat-icon"><i class="bi bi-graph-up-arrow"></i></div><div class="stat-info"><div class="stat-value">&#8377;{{ total_revenue|floatformat:0|intcomma }}</div><div class="stat-label">Total Revenue {{ year }}</div></div></div></div>
+  <div class="col-md-4"><div class="stat-card stat-red"><div class="stat-icon"><i class="bi bi-receipt"></i></div><div class="stat-info"><div class="stat-value">&#8377;{{ total_expense|floatformat:0|intcomma }}</div><div class="stat-label">Total Expense {{ year }}</div></div></div></div>
+  <div class="col-md-4"><div class="stat-card {% if net_profit >= 0 %}stat-teal{% else %}stat-red{% endif %}"><div class="stat-icon"><i class="bi bi-cash-coin"></i></div><div class="stat-info"><div class="stat-value">&#8377;{{ net_profit|floatformat:0|intcomma }}</div><div class="stat-label">Net Profit {{ year }}</div></div></div></div>
+</div>
+
+<div class="card crm-card mb-4"><div class="card-header"><h5 class="card-title mb-0">Monthly Overview {{ year }}</h5></div>
+<div class="card-body"><canvas id="revenueChart" height="80"></canvas></div></div>
+
+<div class="card crm-card"><div class="card-header"><h5 class="card-title mb-0">Monthly Breakdown</h5></div>
+<div class="card-body p-0"><div class="table-responsive"><table class="table table-hover mb-0">
+  <thead><tr><th>Month</th><th>Revenue</th><th>Expense</th><th>Profit</th><th>Margin</th></tr></thead>
+  <tbody>
+    {% for m in monthly_data %}
+    <tr>
+      <td>{{ m.month|date:"F" }}</td>
+      <td><span class="text-success fw-semibold">&#8377;{{ m.revenue|floatformat:0|intcomma }}</span></td>
+      <td><span class="text-danger">&#8377;{{ m.expense|floatformat:0|intcomma }}</span></td>
+      <td><span class="{% if m.profit >= 0 %}text-success{% else %}text-danger{% endif %} fw-bold">&#8377;{{ m.profit|floatformat:0|intcomma }}</span></td>
+      <td>{% if m.revenue > 0 %}<span class="small">{{ m.profit|floatformat:0 }}%</span>{% else %}-{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table></div></div></div>
+{% endblock %}
+{% block extra_js %}
+<script>
+const data = {{ monthly_data_json|safe }};
+const months = data.map(d => ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.month-1]);
+new Chart(document.getElementById('revenueChart'), {
+  type: 'bar',
+  data: {
+    labels: months,
+    datasets: [
+      {label:'Revenue', data: data.map(d=>d.revenue), backgroundColor:'rgba(34,197,94,0.8)', borderRadius:5},
+      {label:'Expense', data: data.map(d=>d.expense), backgroundColor:'rgba(239,68,68,0.7)', borderRadius:5},
+      {label:'Profit', data: data.map(d=>d.profit), backgroundColor:'rgba(59,130,246,0.7)', borderRadius:5},
+    ]
+  },
+  options: {responsive:true, scales:{y:{beginAtZero:true,ticks:{callback:v=>'₹'+v.toLocaleString('en-IN')}}}}
+});
+</script>
+{% endblock %}

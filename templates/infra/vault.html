@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-header">
+  <div><h1 class="page-title">Credential Vault</h1>
+    <p class="page-subtitle">AES-encrypted at rest · revealed only after PIN{% if profile.totp_enabled %} + 2FA{% endif %} · clipboard auto-clears after 30 s · every access is logged.</p></div>
+  <div class="page-actions">
+    {% if has_pin %}
+      {% if unlocked %}<span class="lock-pill open"><i class="bi bi-unlock-fill"></i>Unlocked <span data-vault-countdown="{{ seconds_left }}">{{ seconds_left }}</span></span>
+        <button class="btn btn-sm btn-outline-secondary" data-vault-lock><i class="bi bi-lock-fill me-1"></i>Lock now</button>
+      {% else %}<span class="lock-pill locked"><i class="bi bi-lock-fill"></i>Locked</span>
+        <button class="btn btn-sm btn-primary" data-vault-unlock><i class="bi bi-key-fill me-1"></i>Unlock</button>{% endif %}
+    {% endif %}
+  </div>
+</div>
+
+{% if not has_pin %}
+<div class="crm-card mb-4"><div class="card-body">
+  <h6 class="mb-1">Create your Master PIN</h6><p class="text-secondary small">Required before any secret can be viewed. Use something long — you can add authenticator 2FA after.</p>
+  <form method="post" action="{% url 'infra:vault_pin' %}" class="row g-2" style="max-width:520px">{% csrf_token %}
+    <div class="col-md-6">{{ pin_form.pin }}</div><div class="col-md-6">{{ pin_form.pin_confirm }}</div>
+    <div class="col-12"><button class="btn btn-primary btn-sm">Save PIN</button></div></form>
+</div></div>
+{% else %}
+<div class="row g-3 mb-4">
+  <div class="col-lg-6"><div class="crm-card h-100"><div class="card-body">
+    <h6>Two-factor (TOTP)</h6>
+    {% if profile.totp_enabled %}<span class="badge-soft b-green"><i class="bi bi-shield-check me-1"></i>Enabled</span>
+    {% else %}<p class="text-secondary small mb-2">Add an authenticator app as a second factor for unlocking.</p>
+      {% if unlocked %}<a href="{% url 'infra:vault_2fa' %}" class="btn btn-sm btn-outline-primary">Enable 2FA</a>{% else %}<span class="small text-secondary">Unlock first to enable.</span>{% endif %}{% endif %}
+  </div></div></div>
+  <div class="col-lg-6"><div class="crm-card h-100"><div class="card-body">
+    <h6>Change PIN</h6>
+    {% if unlocked %}<form method="post" action="{% url 'infra:vault_pin' %}" class="row g-2">{% csrf_token %}<div class="col-6">{{ pin_form.pin }}</div><div class="col-6">{{ pin_form.pin_confirm }}</div><div class="col-12"><button class="btn btn-sm btn-outline-secondary">Update PIN</button></div></form>
+    {% else %}<span class="small text-secondary">Unlock to change your PIN.</span>{% endif %}
+  </div></div></div>
+</div>
+{% endif %}
+
+<div class="crm-card mb-4">
+  <div class="card-header"><h6 class="card-title">Secrets ({{ creds|length }})</h6></div>
+  <div class="table-responsive"><table class="table align-middle mb-0">
+    <thead><tr><th>Project</th><th>Type</th><th>Label</th><th>Value</th><th class="text-end">Actions</th></tr></thead>
+    <tbody>
+    {% for c in creds %}
+      <tr><td>{{ c.infra.name }}<div class="text-secondary small">{{ c.infra.client.display_name }}</div></td>
+        <td><span class="badge-soft b-slate">{{ c.get_kind_display }}</span></td>
+        <td>{{ c.label }}{% if c.username %}<div class="text-secondary small">{{ c.username }}</div>{% endif %}</td>
+        <td><span class="secret-val text-info" id="s-{{ c.pk }}" data-shown="0">••••••••••••</span></td>
+        <td class="text-end"><div class="d-inline-flex gap-1">
+          <button class="copy-btn" data-reveal="{{ c.pk }}" data-target="s-{{ c.pk }}" title="Reveal 20s"><i class="bi bi-eye"></i></button>
+          <button class="copy-btn" data-copy-secret="{{ c.pk }}" title="Copy (clears in 30s)"><i class="bi bi-clipboard"></i></button>
+          {% if unlocked %}<a class="copy-btn" href="{% url 'infra:credential_edit' c.pk %}" title="Edit"><i class="bi bi-pencil"></i></a>
+          <form method="post" action="{% url 'infra:credential_delete' c.pk %}" onsubmit="return confirm('Delete this secret permanently?')">{% csrf_token %}<button class="copy-btn" title="Delete"><i class="bi bi-trash"></i></button></form>{% endif %}
+        </div></td></tr>
+    {% empty %}<tr><td colspan="5" class="text-center text-secondary py-4">No secrets yet. Add one from a project below.</td></tr>{% endfor %}
+    </tbody></table></div>
+</div>
+
+{% if unlocked %}
+<div class="crm-card mb-4"><div class="card-header"><h6 class="card-title">Add a secret to a project</h6></div><div class="card-body">
+  {% for i in infra_list %}<a class="btn btn-sm btn-outline-secondary me-2 mb-2" href="{% url 'infra:credential_create' i.pk %}"><i class="bi bi-plus-lg me-1"></i>{{ i.name }}</a>{% empty %}<span class="text-secondary small">Add a project in Command Center first.</span>{% endfor %}
+</div></div>
+{% endif %}
+
+<div class="crm-card"><div class="card-header"><h6 class="card-title">Recent vault activity</h6></div>
+  <div class="table-responsive"><table class="table table-sm mb-0"><tbody>
+    {% for l in logs %}<tr><td class="text-secondary small">{{ l.created_at|date:"d M H:i" }}</td><td>{{ l.user }}</td><td>{{ l.get_action_display }}</td><td>{{ l.credential_label }}</td><td class="text-secondary small">{{ l.ip_address }}</td></tr>{% empty %}<tr><td class="text-secondary p-3">No activity.</td></tr>{% endfor %}
+  </tbody></table></div></div>
+{% endblock %}
