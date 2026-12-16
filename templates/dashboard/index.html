@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load humanize %}
 
-{% block title %}Dashboard - FreelancerCRM{% endblock %}
+{% block title %}Dashboard - Nirva Tech CRM{% endblock %}
 
 {% block content %}
 <div class="page-header">
@@ -15,43 +15,43 @@
   </div>
 </div>
 
-<!-- Stats Row 1 -->
+<div class="section-label">Overview</div>
 <div class="row g-4 mb-4">
-  <div class="col-xl-3 col-md-6">
+  <div class="col-6 col-xl-3">
     <div class="stat-card stat-blue">
       <div class="stat-icon"><i class="bi bi-people-fill"></i></div>
       <div class="stat-info">
-        <div class="stat-value">{{ total_clients }}</div>
+        <div class="stat-value" data-count="{{ total_clients|floatformat:"0u" }}">{{ total_clients }}</div>
         <div class="stat-label">Total Clients</div>
       </div>
       <a href="{% url 'clients:list' %}" class="stat-link"><i class="bi bi-arrow-right-circle"></i></a>
     </div>
   </div>
-  <div class="col-xl-3 col-md-6">
+  <div class="col-6 col-xl-3">
     <div class="stat-card stat-purple">
       <div class="stat-icon"><i class="bi bi-funnel-fill"></i></div>
       <div class="stat-info">
-        <div class="stat-value">{{ total_leads }}</div>
+        <div class="stat-value" data-count="{{ total_leads|floatformat:"0u" }}">{{ total_leads }}</div>
         <div class="stat-label">Total Leads</div>
       </div>
       <a href="{% url 'leads:list' %}" class="stat-link"><i class="bi bi-arrow-right-circle"></i></a>
     </div>
   </div>
-  <div class="col-xl-3 col-md-6">
+  <div class="col-6 col-xl-3">
     <div class="stat-card stat-orange">
       <div class="stat-icon"><i class="bi bi-kanban-fill"></i></div>
       <div class="stat-info">
-        <div class="stat-value">{{ active_projects }}</div>
+        <div class="stat-value" data-count="{{ active_projects|floatformat:"0u" }}">{{ active_projects }}</div>
         <div class="stat-label">Active Projects</div>
       </div>
       <a href="{% url 'projects:list' %}?status=in_progress" class="stat-link"><i class="bi bi-arrow-right-circle"></i></a>
     </div>
   </div>
-  <div class="col-xl-3 col-md-6">
+  <div class="col-6 col-xl-3">
     <div class="stat-card stat-green">
       <div class="stat-icon"><i class="bi bi-check-circle-fill"></i></div>
       <div class="stat-info">
-        <div class="stat-value">{{ completed_projects }}</div>
+        <div class="stat-value" data-count="{{ completed_projects|floatformat:"0u" }}">{{ completed_projects }}</div>
         <div class="stat-label">Completed Projects</div>
       </div>
       <a href="{% url 'projects:list' %}?status=completed" class="stat-link"><i class="bi bi-arrow-right-circle"></i></a>
@@ -59,43 +59,43 @@
   </div>
 </div>
 
-<!-- Stats Row 2 - Financial -->
+<div class="section-label">Finance</div>
 <div class="row g-4 mb-4">
-  <div class="col-xl-3 col-md-6">
+  <div class="col-6 col-xl-3">
     <div class="stat-card stat-teal">
       <div class="stat-icon"><i class="bi bi-currency-rupee"></i></div>
       <div class="stat-info">
-        <div class="stat-value">&#8377;{{ monthly_revenue|floatformat:0|intcomma }}</div>
+        <div class="stat-value" data-prefix="₹" data-count="{{ monthly_revenue|floatformat:"0u" }}">&#8377;{{ monthly_revenue|floatformat:0|intcomma }}</div>
         <div class="stat-label">Monthly Revenue</div>
       </div>
       <a href="{% url 'reports:revenue' %}" class="stat-link"><i class="bi bi-arrow-right-circle"></i></a>
     </div>
   </div>
-  <div class="col-xl-3 col-md-6">
+  <div class="col-6 col-xl-3">
     <div class="stat-card stat-red">
       <div class="stat-icon"><i class="bi bi-receipt"></i></div>
       <div class="stat-info">
-        <div class="stat-value">&#8377;{{ total_expenses_month|floatformat:0|intcomma }}</div>
+        <div class="stat-value" data-prefix="₹" data-count="{{ total_expenses_month|floatformat:"0u" }}">&#8377;{{ total_expenses_month|floatformat:0|intcomma }}</div>
         <div class="stat-label">Monthly Expenses</div>
       </div>
       <a href="{% url 'expenses:list' %}" class="stat-link"><i class="bi bi-arrow-right-circle"></i></a>
     </div>
   </div>
-  <div class="col-xl-3 col-md-6">
+  <div class="col-6 col-xl-3">
     <div class="stat-card {% if net_profit >= 0 %}stat-green{% else %}stat-red{% endif %}">
       <div class="stat-icon"><i class="bi bi-graph-up-arrow"></i></div>
       <div class="stat-info">
-        <div class="stat-value">&#8377;{{ net_profit|floatformat:0|intcomma }}</div>
+        <div class="stat-value" data-prefix="₹" data-count="{{ net_profit|floatformat:"0u" }}">&#8377;{{ net_profit|floatformat:0|intcomma }}</div>
         <div class="stat-label">Net Profit (Year)</div>
       </div>
       <a href="{% url 'reports:revenue' %}" class="stat-link"><i class="bi bi-arrow-right-circle"></i></a>
     </div>
   </div>
-  <div class="col-xl-3 col-md-6">
+  <div class="col-6 col-xl-3">
     <div class="stat-card stat-warning">
       <div class="stat-icon"><i class="bi bi-hourglass-split"></i></div>
       <div class="stat-info">
-        <div class="stat-value">&#8377;{{ pending_payments|floatformat:0|intcomma }}</div>
+        <div class="stat-value" data-prefix="₹" data-count="{{ pending_payments|floatformat:"0u" }}">&#8377;{{ pending_payments|floatformat:0|intcomma }}</div>
         <div class="stat-label">Pending Payments</div>
       </div>
       <a href="{% url 'payments:list' %}" class="stat-link"><i class="bi bi-arrow-right-circle"></i></a>
@@ -111,7 +111,7 @@
         <h5 class="card-title"><i class="bi bi-bar-chart-fill me-2 text-primary"></i>Revenue vs Expenses (Last 6 Months)</h5>
       </div>
       <div class="card-body">
-        <canvas id="revenueChart" height="100"></canvas>
+        <div class="chart-box"><canvas id="revenueChart"></canvas></div>
       </div>
     </div>
   </div>
@@ -121,7 +121,7 @@
         <h5 class="card-title"><i class="bi bi-pie-chart-fill me-2 text-purple"></i>Lead Pipeline</h5>
       </div>
       <div class="card-body">
-        <canvas id="leadChart" height="200"></canvas>
+        <div class="chart-box sm"><canvas id="leadChart"></canvas><div class="chart-empty d-none" id="leadEmpty"><i class="bi bi-funnel"></i>No leads in the pipeline yet</div></div>
       </div>
     </div>
   </div>
@@ -278,45 +278,42 @@
 
 {% block extra_js %}
 <script>
-const months = {{ months_labels_json|safe }};
-const revenues = {{ monthly_revenue_json|safe }};
-const expenses = {{ monthly_expense_json|safe }};
-const leadStats = {{ lead_stats_json|safe }};
+window.addEventListener('DOMContentLoaded', function () {
+  const months = {{ months_labels_json|safe }};
+  const revenues = {{ monthly_revenue_json|safe }};
+  const expenses = {{ monthly_expense_json|safe }};
+  const leadStats = {{ lead_stats_json|safe }};
+  if (window.crmChartDefaults) crmChartDefaults();
+  const inr = v => '\u20B9' + Number(v).toLocaleString('en-IN');
+  const short = v => v >= 1e5 ? '\u20B9' + (v/1e5).toFixed(v%1e5?1:0) + 'L' : v >= 1e3 ? '\u20B9' + (v/1e3) + 'k' : '\u20B9' + v;
+  const tip = { backgroundColor: '#0b1020', borderColor: 'rgba(255,255,255,.12)', borderWidth: 1, padding: 12, cornerRadius: 10, titleColor: '#fff', bodyColor: '#cbd5e1',
+                displayColors: true, boxPadding: 4, usePointStyle: true, callbacks: { label: c => ' ' + c.dataset.label + ': ' + inr(c.parsed.y ?? c.parsed) } };
 
-// Revenue vs Expense Chart
-const revCtx = document.getElementById('revenueChart').getContext('2d');
-new Chart(revCtx, {
-  type: 'bar',
-  data: {
-    labels: months,
-    datasets: [
-      { label: 'Revenue', data: revenues, backgroundColor: 'rgba(37,99,235,0.8)', borderRadius: 6 },
-      { label: 'Expenses', data: expenses, backgroundColor: 'rgba(239,68,68,0.7)', borderRadius: 6 }
-    ]
-  },
-  options: {
-    responsive: true, maintainAspectRatio: true,
-    plugins: { legend: { position: 'top' } },
-    scales: { y: { beginAtZero: true, ticks: { callback: v => '\u20B9' + v.toLocaleString('en-IN') } } }
-  }
-});
+  // Revenue vs Expenses
+  const rc = document.getElementById('revenueChart'), ctx = rc.getContext('2d');
+  const grad = (c1, c2) => { const g = ctx.createLinearGradient(0, 0, 0, 290); g.addColorStop(0, c1); g.addColorStop(1, c2); return g; };
+  new Chart(ctx, { type: 'bar',
+    data: { labels: months, datasets: [
+      { label: 'Revenue', data: revenues, backgroundColor: grad('#8b9bff', 'rgba(109,125,255,.25)'), borderRadius: 8, borderSkipped: false, maxBarThickness: 34 },
+      { label: 'Expenses', data: expenses, backgroundColor: grad('#fb7185', 'rgba(251,113,133,.2)'), borderRadius: 8, borderSkipped: false, maxBarThickness: 34 } ] },
+    options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+      plugins: { legend: { position: 'top', align: 'end', labels: { usePointStyle: true, pointStyle: 'circle', boxWidth: 6, boxHeight: 6, padding: 16 } }, tooltip: tip },
+      scales: { x: { grid: { display: false }, border: { display: false } },
+                y: { beginAtZero: true, border: { display: false }, grid: { color: 'rgba(148,163,184,.12)' }, ticks: { callback: short, maxTicksLimit: 5 } } } } });
 
-// Lead Pipeline Chart
-const leadCtx = document.getElementById('leadChart').getContext('2d');
-new Chart(leadCtx, {
-  type: 'doughnut',
-  data: {
-    labels: ['New', 'Contacted', 'Follow Up', 'Proposal', 'Negotiation', 'Won', 'Lost'],
-    datasets: [{
-      data: [leadStats.new, leadStats.contacted, leadStats.follow_up, leadStats.proposal_sent, leadStats.negotiation, leadStats.won, leadStats.lost],
-      backgroundColor: ['#3b82f6','#8b5cf6','#f59e0b','#06b6d4','#f97316','#22c55e','#ef4444'],
-    }]
-  },
-  options: {
-    responsive: true, maintainAspectRatio: true,
-    plugins: { legend: { position: 'bottom', labels: { font: { size: 11 }, padding: 8 } } },
-    cutout: '65%'
-  }
+  // Lead pipeline (doughnut with total in the centre)
+  const labels = ['New','Contacted','Follow Up','Proposal','Negotiation','Won','Lost'];
+  const data = [leadStats.new, leadStats.contacted, leadStats.follow_up, leadStats.proposal_sent, leadStats.negotiation, leadStats.won, leadStats.lost];
+  const total = data.reduce((a, b) => a + b, 0);
+  if (!total) document.getElementById('leadEmpty').classList.remove('d-none');
+  const centre = { id: 'centre', afterDraw(ch) { if (!total) return; const { ctx: c, chartArea: a } = ch; const x = (a.left + a.right) / 2, y = (a.top + a.bottom) / 2;
+    c.save(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = getComputedStyle(document.body).color;
+    c.font = '700 26px Inter, sans-serif'; c.fillText(total, x, y - 7); c.fillStyle = '#8792ab'; c.font = '500 11px Inter, sans-serif'; c.fillText('LEADS', x, y + 14); c.restore(); } };
+  new Chart(document.getElementById('leadChart'), { type: 'doughnut', plugins: [centre],
+    data: { labels, datasets: [{ data: total ? data : [1], backgroundColor: total ? ['#6d8dff','#a78bfa','#fbbf24','#22d3ee','#fb923c','#34d399','#fb7185'] : ['rgba(148,163,184,.12)'], borderWidth: 0, spacing: total ? 3 : 0, borderRadius: total ? 6 : 0, hoverOffset: 6 }] },
+    options: { responsive: true, maintainAspectRatio: false, cutout: '74%', animation: { animateRotate: true, duration: 1300 },
+      plugins: { legend: { display: !!total, position: 'bottom', labels: { usePointStyle: true, pointStyle: 'circle', boxWidth: 6, boxHeight: 6, padding: 12, font: { size: 11 } } },
+                 tooltip: Object.assign({}, tip, { enabled: !!total, callbacks: { label: c => ' ' + c.label + ': ' + c.parsed } }) } } });
 });
 </script>
 {% endblock %}

@@ -268,7 +268,7 @@
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); pal && pal.classList.contains('open') ? closePalette() : openPalette(); }
     if (e.key === 'Escape') closeDrawer();
   });
-  document.addEventListener('click', (e) => { if (e.target.closest('[data-open-palette]')) openPalette(); });
+  document.addEventListener('click', (e) => { if (e.target.closest('[data-open-palette]')) openPalette(); const m = e.target.closest('[data-dock-more]'); if (m) { const t = document.getElementById('sidebarToggle'); if (t) t.click(); } });
 
   /* ---------- Vault unlock countdown pill ---------- */
   function countdown() {
@@ -282,7 +282,7 @@
     if (!window.Chart) return;
     Chart.defaults.color = '#8b95ad'; Chart.defaults.borderColor = 'rgba(255,255,255,.07)';
     Chart.defaults.font.family = 'Inter, system-ui, sans-serif';
-    Chart.defaults.animation = { duration: 1300, easing: 'easeOutBack' };
+    Chart.defaults.animation = { duration: 1200, easing: 'easeOutQuart' };
   };
 
   /* ---------- PWA ---------- */
