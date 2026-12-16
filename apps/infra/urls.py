@@ -29,6 +29,7 @@ urlpatterns = [
     path('vault/credential/<int:pk>/copied/', views.vault_log_copy, name='copied'),
     path('vault/credential/<int:pk>/edit/', views.credential_edit, name='credential_edit'),
     path('vault/credential/<int:pk>/delete/', views.credential_delete, name='credential_delete'),
+    path('vault/add/', views.credential_create, name='credential_new'),
     path('vault/add/<int:infra_pk>/', views.credential_create, name='credential_create'),
 
     path('radar/', views.radar_view, name='radar'),

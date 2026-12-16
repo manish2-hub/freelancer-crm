@@ -201,3 +201,29 @@ h1,h2,h3,.page-title { letter-spacing: -0.025em; }
   .drawer { width: 100vw; }
 }
 @media (max-width: 380px) { .stat-card .stat-value { font-size: 1.15rem; } }
+
+
+/* ───────── Light theme contrast for the DevOps components ───────── */
+[data-bs-theme="light"] .copy-btn { background: #fff; border-color: #d6dcea; color: #475569; }
+[data-bs-theme="light"] .copy-btn:hover { color: #3646d6; border-color: #6d7dff; background: #f5f7ff; }
+[data-bs-theme="light"] .copy-btn.copied { color: #16a34a; border-color: #16a34a; }
+[data-bs-theme="light"] .copy-btn i { color: inherit; }
+[data-bs-theme="light"] .b-slate { background: #eef1f7; color: #334155; border-color: #d6dcea; }
+[data-bs-theme="light"] .b-red, [data-bs-theme="light"] .b-expired { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
+[data-bs-theme="light"] .b-amber { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+[data-bs-theme="light"] .b-green { background: #dcfce7; color: #166534; border-color: #bbf7d0; }
+[data-bs-theme="light"] .lock-pill.locked { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
+[data-bs-theme="light"] .lock-pill.open { background: #dcfce7; color: #166534; border-color: #bbf7d0; }
+[data-bs-theme="light"] .secret-val { color: #0369a1 !important; }
+[data-bs-theme="light"] .infra-card, [data-bs-theme="light"] .crm-card { background: #fff; border-color: #e6eaf3; box-shadow: 0 1px 2px rgba(15,23,42,.05), 0 8px 24px -14px rgba(15,23,42,.14); backdrop-filter: none; }
+[data-bs-theme="light"] .infra-card code { color: #3646d6; background: #eef0ff; }
+[data-bs-theme="light"] .cmd-block { background: #0f172a; color: #a7f3d0; }
+[data-bs-theme="light"] .kbd, [data-bs-theme="light"] kbd { background: #eef1f7; color: #334155; border-color: #d6dcea; }
+[data-bs-theme="light"] .search-trigger { background: #fff; border-color: #d6dcea; color: #64748b; }
+[data-bs-theme="light"] .drawer { background: #fff; border-left-color: #e2e8f0; }
+[data-bs-theme="light"] .drawer-head { border-bottom-color: #e2e8f0; }
+[data-bs-theme="light"] .radar-row .countdown { filter: saturate(1.2) brightness(.85); }
+[data-bs-theme="light"] .palette-box { background: #fff; border-color: #c7d2fe; } 
+[data-bs-theme="light"] .palette-input { color: #0f172a; } [data-bs-theme="light"] .palette-item .t { color: #0f172a; }
+[data-bs-theme="light"] .palette-item.active { background: #eef0ff; }
+[data-bs-theme="light"] .toast-pop { background: #fff; color: #0f172a; border-color: #e2e8f0; }

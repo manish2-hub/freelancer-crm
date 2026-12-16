@@ -21,7 +21,15 @@ from .services import backup, finance, monitor, radar, vault_auth
 
 
 def _ip(request):
-    return request.META.get('REMOTE_ADDR') or None
+    """Real client IP behind nginx/Cloudflare (falls back to REMOTE_ADDR)."""
+    m = request.META
+    for key in ('HTTP_CF_CONNECTING_IP', 'HTTP_X_REAL_IP'):
+        if m.get(key):
+            return m[key].strip()
+    fwd = m.get('HTTP_X_FORWARDED_FOR', '')
+    if fwd:
+        return fwd.split(',')[0].strip()
+    return m.get('REMOTE_ADDR') or None
 
 
 def _log(request, action, cred=None, label=''):
@@ -211,15 +219,19 @@ def vault_log_copy(request, pk):
 
 
 @login_required
-def credential_create(request, infra_pk):
+def credential_create(request, infra_pk=None):
     if not vault_auth.is_unlocked(request):
-        messages.warning(request, 'Unlock the vault first.')
+        messages.warning(request, 'Unlock the vault first, then add the secret.')
         return redirect('infra:vault')
-    infra = get_object_or_404(ProjectInfra, pk=infra_pk)
-    form = CredentialForm(request.POST or None)
+    infra = get_object_or_404(ProjectInfra, pk=infra_pk) if infra_pk else None
+    if not infra and not ProjectInfra.objects.exists():
+        messages.info(request, 'Pehle Command Center mein ek project/server add karo, phir uska password yahan save hoga.')
+        return redirect('infra:create')
+    initial = {'infra': request.GET.get('infra')} if not infra else {}
+    form = CredentialForm(request.POST or None, hide_infra=bool(infra), initial=initial)
     if request.method == 'POST' and form.is_valid():
         c = form.save(commit=False)
-        c.infra = infra
+        c.infra = infra or form.cleaned_data['infra']
         c.set_secret(form.cleaned_data['secret'])
         c.save()
         _log(request, 'create', c)
@@ -234,7 +246,7 @@ def credential_edit(request, pk):
         messages.warning(request, 'Unlock the vault first.')
         return redirect('infra:vault')
     cred = get_object_or_404(Credential, pk=pk)
-    form = CredentialForm(request.POST or None, instance=cred)
+    form = CredentialForm(request.POST or None, instance=cred, hide_infra=True)
     if request.method == 'POST' and form.is_valid():
         c = form.save(commit=False)
         if form.cleaned_data['secret']:

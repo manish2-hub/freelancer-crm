@@ -40,16 +40,23 @@ class CommandForm(_Bootstrap, forms.ModelForm):
 
 
 class CredentialForm(_Bootstrap, forms.ModelForm):
+    infra = forms.ModelChoiceField(queryset=ProjectInfra.objects.select_related('client'), required=False,
+                                   label='Project / server', empty_label='— select project —')
     secret = forms.CharField(widget=forms.Textarea(attrs={'rows': 3, 'autocomplete': 'off'}),
                              help_text='Stored AES-encrypted. Leave blank when editing to keep the current value.',
                              required=False)
 
     class Meta:
         model = Credential
-        fields = ['kind', 'label', 'username']
+        fields = ['infra', 'kind', 'label', 'username']
 
-    def __init__(self, *a, **k):
+    def __init__(self, *a, hide_infra=False, **k):
         super().__init__(*a, **k)
+        self.fields['infra'].label_from_instance = lambda o: f'{o.name} — {o.client.display_name}'
+        if hide_infra:
+            del self.fields['infra']
+        else:
+            self.fields['infra'].required = True
         self._style()
 
     def clean_secret(self):

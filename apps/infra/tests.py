@@ -213,3 +213,38 @@ class BackupTests(Base):
         import io, zipfile
         names = zipfile.ZipFile(io.BytesIO(r.content)).namelist()
         self.assertEqual(sorted(n.rsplit('.', 1)[1] for n in names), ['md', 'pdf'])
+
+
+class VaultAddFlowTests(Base):
+    def _unlock(self):
+        vault_auth.set_pin(self.user, PIN)
+        self.client.post('/infra/vault/unlock/', json.dumps({'pin': PIN}), content_type='application/json')
+
+    def test_add_secret_with_project_picker(self):
+        self._unlock()
+        page = self.client.get('/infra/vault/add/')
+        self.assertContains(page, 'name="infra"')
+        r = self.client.post('/infra/vault/add/', {'infra': self.infra.pk, 'kind': 'root_password', 'label': 'root',
+                                                   'username': 'root', 'secret': 'P@ss-123'})
+        self.assertEqual(r.status_code, 302)
+        cred = Credential.objects.get()
+        self.assertEqual(cred.get_secret(), 'P@ss-123')
+        self.assertEqual(cred.infra, self.infra)
+
+    def test_add_requires_unlock_and_project(self):
+        self.assertEqual(self.client.get('/infra/vault/add/').status_code, 302)
+        self._unlock()
+        ProjectInfra.objects.all().delete()
+        self.assertEqual(self.client.get('/infra/vault/add/').status_code, 302)
+
+    def test_vault_page_shows_add_button(self):
+        vault_auth.set_pin(self.user, PIN)
+        self.assertContains(self.client.get('/infra/vault/'), 'Add secret')
+
+
+class ClientIPTests(Base):
+    def test_ip_from_proxy_header_is_logged(self):
+        vault_auth.set_pin(self.user, PIN)
+        self.client.post('/infra/vault/unlock/', json.dumps({'pin': PIN}), content_type='application/json',
+                         HTTP_X_FORWARDED_FOR='203.0.113.7, 10.0.0.1')
+        self.assertEqual(VaultAccessLog.objects.filter(action='unlock').first().ip_address, '203.0.113.7')

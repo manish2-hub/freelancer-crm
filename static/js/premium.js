@@ -207,6 +207,15 @@
         if (await copyText(j.value, { secret: true, label: 'Secret copied' })) { flash(btn); post(`/infra/vault/credential/${btn.dataset.copySecret}/copied/`); }
       });
     });
+    $$('[data-vault-go]', root).forEach(a => {
+      if (a._bound) return; a._bound = true;
+      a.addEventListener('click', async (e) => {
+        e.preventDefault();
+        const st = await (await fetch(window.CRM.vaultStatus, { credentials: 'same-origin' })).json();
+        if (!st.has_pin) { toast('Pehle Master PIN banao', 'warn'); return; }
+        if (st.unlocked || await askUnlock()) location.href = a.href;
+      });
+    });
     $$('[data-vault-lock]', root).forEach(b => b.addEventListener('click', async () => { await post(window.CRM.vaultLock); toast('Vault locked', 'warn', 'lock-fill'); setTimeout(() => location.reload(), 400); }));
     $$('[data-vault-unlock]', root).forEach(b => b.addEventListener('click', async () => { if (await askUnlock()) location.reload(); }));
   }

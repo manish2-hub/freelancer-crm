@@ -9,6 +9,7 @@
         <button class="btn btn-sm btn-outline-secondary" data-vault-lock><i class="bi bi-lock-fill me-1"></i>Lock now</button>
       {% else %}<span class="lock-pill locked"><i class="bi bi-lock-fill"></i>Locked</span>
         <button class="btn btn-sm btn-primary" data-vault-unlock><i class="bi bi-key-fill me-1"></i>Unlock</button>{% endif %}
+      <a href="{% url 'infra:credential_new' %}" data-vault-go class="btn btn-sm btn-success"><i class="bi bi-plus-lg me-1"></i>Add secret</a>
     {% endif %}
   </div>
 </div>
@@ -52,18 +53,14 @@
           {% if unlocked %}<a class="copy-btn" href="{% url 'infra:credential_edit' c.pk %}" title="Edit"><i class="bi bi-pencil"></i></a>
           <form method="post" action="{% url 'infra:credential_delete' c.pk %}" onsubmit="return confirm('Delete this secret permanently?')">{% csrf_token %}<button class="copy-btn" title="Delete"><i class="bi bi-trash"></i></button></form>{% endif %}
         </div></td></tr>
-    {% empty %}<tr><td colspan="5" class="text-center text-secondary py-4">No secrets yet. Add one from a project below.</td></tr>{% endfor %}
+    {% empty %}<tr><td colspan="5" class="text-center text-secondary py-5">No secrets yet.<div class="mt-3"><a href="{% url 'infra:credential_new' %}" data-vault-go class="btn btn-success btn-sm"><i class="bi bi-plus-lg me-1"></i>Add your first secret</a></div></td></tr>{% endfor %}
     </tbody></table></div>
 </div>
 
-{% if unlocked %}
-<div class="crm-card mb-4"><div class="card-header"><h6 class="card-title">Add a secret to a project</h6></div><div class="card-body">
-  {% for i in infra_list %}<a class="btn btn-sm btn-outline-secondary me-2 mb-2" href="{% url 'infra:credential_create' i.pk %}"><i class="bi bi-plus-lg me-1"></i>{{ i.name }}</a>{% empty %}<span class="text-secondary small">Add a project in Command Center first.</span>{% endfor %}
-</div></div>
-{% endif %}
+
 
 <div class="crm-card"><div class="card-header"><h6 class="card-title">Recent vault activity</h6></div>
   <div class="table-responsive"><table class="table table-sm mb-0"><tbody>
-    {% for l in logs %}<tr><td class="text-secondary small">{{ l.created_at|date:"d M H:i" }}</td><td>{{ l.user }}</td><td>{{ l.get_action_display }}</td><td>{{ l.credential_label }}</td><td class="text-secondary small">{{ l.ip_address }}</td></tr>{% empty %}<tr><td class="text-secondary p-3">No activity.</td></tr>{% endfor %}
+    {% for l in logs %}<tr><td class="text-secondary small">{{ l.created_at|date:"d M H:i" }}</td><td>{{ l.user }}</td><td>{{ l.get_action_display }}</td><td>{{ l.credential_label }}</td><td class="text-secondary small">{{ l.ip_address|default:"—" }}</td></tr>{% empty %}<tr><td class="text-secondary p-3">No activity.</td></tr>{% endfor %}
   </tbody></table></div></div>
 {% endblock %}
