@@ -8,6 +8,7 @@
   <div class="card crm-card"><div class="card-header"><h5 class="card-title mb-0">Lead Information</h5></div>
   <div class="card-body">
     <form method="post" novalidate>{% csrf_token %}
+          {% include "partials/form_errors.html" %}
       <div class="row g-3">
         <div class="col-md-6"><label class="form-label fw-semibold">Name *</label>{{ form.name }}{% if form.name.errors %}<div class="invalid-feedback d-block">{{ form.name.errors.0 }}</div>{% endif %}</div>
         <div class="col-md-6"><label class="form-label fw-semibold">Company</label>{{ form.company }}</div>

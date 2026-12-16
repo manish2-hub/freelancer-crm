@@ -21,3 +21,7 @@ class LeadForm(forms.ModelForm):
             'lost_reason': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
             'assigned_to': forms.Select(attrs={'class': 'form-select'}),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['assigned_to'].required = False

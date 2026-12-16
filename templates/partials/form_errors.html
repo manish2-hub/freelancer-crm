@@ -1,0 +1,12 @@
+{% if form.errors %}
+<div class="alert alert-danger d-flex gap-2" role="alert">
+  <i class="bi bi-exclamation-triangle-fill mt-1"></i>
+  <div>
+    <strong>Form save nahi hua — ye fix karein:</strong>
+    <ul class="mb-0 mt-1">
+      {% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}
+      {% for field in form %}{% for e in field.errors %}<li><b>{{ field.label }}:</b> {{ e }}</li>{% endfor %}{% endfor %}
+    </ul>
+  </div>
+</div>
+{% endif %}

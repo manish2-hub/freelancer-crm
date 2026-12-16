@@ -11,6 +11,7 @@
       <div class="card-body">
         <form method="post" enctype="multipart/form-data" novalidate>
           {% csrf_token %}
+          {% include "partials/form_errors.html" %}
           <div class="row g-3">
             <div class="col-md-6"><label class="form-label fw-semibold">Full Name *</label>{{ form.name }}{% if form.name.errors %}<div class="invalid-feedback d-block">{{ form.name.errors.0 }}</div>{% endif %}</div>
             <div class="col-md-6"><label class="form-label fw-semibold">Company Name</label>{{ form.company_name }}</div>
@@ -22,8 +23,9 @@
             <div class="col-md-6"><label class="form-label fw-semibold">PAN Number</label>{{ form.pan_number }}</div>
             <div class="col-12"><label class="form-label fw-semibold">Address</label>{{ form.address }}</div>
             <div class="col-md-4"><label class="form-label fw-semibold">City</label>{{ form.city }}</div>
-            <div class="col-md-4"><label class="form-label fw-semibold">State</label>{{ form.state }}</div>
-            <div class="col-md-4"><label class="form-label fw-semibold">Pincode</label>{{ form.pincode }}</div>
+            <div class="col-md-3"><label class="form-label fw-semibold">State</label>{{ form.state }}</div>
+            <div class="col-md-3"><label class="form-label fw-semibold">Country *</label>{{ form.country }}</div>
+            <div class="col-md-2"><label class="form-label fw-semibold">Pincode</label>{{ form.pincode }}</div>
             <div class="col-md-6"><label class="form-label fw-semibold">Source</label>{{ form.source }}</div>
             <div class="col-md-6"><label class="form-label fw-semibold">Status</label>{{ form.status }}</div>
             <div class="col-12"><label class="form-label fw-semibold">Notes</label>{{ form.notes }}</div>

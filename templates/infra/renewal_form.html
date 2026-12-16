@@ -3,6 +3,7 @@
 <div class="page-header"><div><h1 class="page-title">{{ page_title }}</h1><p class="page-subtitle">Track what you pay and what you bill the client per cycle (used for net profit).</p></div></div>
 <form method="post" class="crm-card"><div class="card-body">
   {% csrf_token %}
+          {% include "partials/form_errors.html" %}
   {{ form.non_field_errors }}
   <div class="row g-3">
     {% for f in form %}

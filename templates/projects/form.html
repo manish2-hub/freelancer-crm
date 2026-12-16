@@ -8,6 +8,7 @@
   <div class="card crm-card"><div class="card-header"><h5 class="card-title mb-0">Project Details</h5></div>
   <div class="card-body">
     <form method="post" novalidate>{% csrf_token %}
+          {% include "partials/form_errors.html" %}
       <div class="row g-3">
         <div class="col-12"><label class="form-label fw-semibold">Project Name *</label>{{ form.project_name }}</div>
         <div class="col-md-6"><label class="form-label fw-semibold">Client *</label>{{ form.client }}</div>

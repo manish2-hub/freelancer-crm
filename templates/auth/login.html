@@ -4,7 +4,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Login - FreelancerCRM</title>
+<title>Login - Nirva Tech CRM</title>
+<link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}">
+<link rel="icon" type="image/png" sizes="32x32" href="{% static 'icons/favicon-32.png' %}">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -14,9 +16,8 @@
 <div class="auth-wrapper">
   <div class="auth-card">
     <div class="auth-logo">
-      <div class="auth-icon"><i class="bi bi-lightning-charge-fill"></i></div>
-      <h2 class="auth-title">FreelancerCRM</h2>
-      <p class="auth-subtitle">Professional Business Management</p>
+      <img src="{% static 'images/logo.png' %}" alt="Nirva Tech Solutions" style="width:100%;max-width:260px;height:auto;margin-bottom:6px">
+      <p class="auth-subtitle">Sign in to your workspace</p>
     </div>
     <form method="post" novalidate>
       {% csrf_token %}
